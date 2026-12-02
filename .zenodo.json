@@ -1,0 +1,12 @@
+{
+  "title": "VENDOR-CLAIM-RECOMPUTER",
+  "description": "Bind an external technical claim to its source, reproduce its metric and report the scope and outcome of independent verification.",
+  "creators": [
+    {
+      "name": "Šotek, Miroslav",
+      "orcid": "0009-0009-3560-0851"
+    }
+  ],
+  "license": "AGPL-3.0-or-later",
+  "upload_type": "software"
+}

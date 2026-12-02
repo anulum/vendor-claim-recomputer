@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# VENDOR-CLAIM-RECOMPUTER — exact development-tool requirements
+ruff==0.16.10
+mypy==1.20.2
+pytest==9.1.1
+coverage==7.16.2
+reuse==6.2.0
+mkdocs==1.6.1
+pre-commit==4.6.2
+bandit==1.9.4
+pip-audit==2.10.1
+cyclonedx-bom==7.5.0
+PyYAML==6.0.3
+types-PyYAML==6.0.12.20260906

@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# VENDOR-CLAIM-RECOMPUTER — complete versioned interface proposal
+name: Contract proposal
+description: Propose an owned versioned boundary with actual consumers.
+body:
+  - type: textarea
+    id: boundary
+    attributes:
+      label: Producer, consumer and upstream source
+      description: Explain the actual ownership and dependency direction.
+    validations:
+      required: true
+  - type: textarea
+    id: semantics
+    attributes:
+      label: Complete semantics and compatibility
+      description: State fields, units, shapes, precision, absence/refusal and version transitions.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Verification and adoption
+      description: Describe real entry points, positive/negative cases, installed consumers and source provenance.
+    validations:
+      required: true

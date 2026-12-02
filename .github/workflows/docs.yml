@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# VENDOR-CLAIM-RECOMPUTER — documentation
+name: Documentation
+"on":
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  TMPDIR: ${{ github.workspace }}/.artifacts/tmp
+  PIP_CACHE_DIR: ${{ github.workspace }}/.artifacts/pip
+  PRE_COMMIT_HOME: ${{ github.workspace }}/.artifacts/pre-commit
+  MYPY_CACHE_DIR: ${{ github.workspace }}/.artifacts/mypy
+  RUFF_CACHE_DIR: ${{ github.workspace }}/.artifacts/ruff
+  PYTHONDONTWRITEBYTECODE: '1'
+  UV_CACHE_DIR: ${{ github.workspace }}/.artifacts/uv-cache
+  UV_LINK_MODE: hardlink
+jobs:
+  documentation:
+    name: Documentation / strict build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Read exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare owned temporary paths
+        run: mkdir -p .artifacts/tmp .artifacts/pip .artifacts/pre-commit
+      - name: Select pinned Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.13.16'
+      - name: Select pinned uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+        with:
+          version: '0.12.21'
+          checksum: 23f02075b652bb1df64178cfae41b5caf160822e720e2663568f3f5d63bc52c0
+          enable-cache: false
+      - name: Install exact development and build locks
+        run: make dev
+      - name: Run actual native checks
+        run: |
+          make docs

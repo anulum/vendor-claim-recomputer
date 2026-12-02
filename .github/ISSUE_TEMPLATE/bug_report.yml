@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# VENDOR-CLAIM-RECOMPUTER — source and interface defect report
+name: Contract or tooling defect
+description: Report a reproducible boundary or development-tool problem.
+body:
+  - type: markdown
+    attributes:
+      value: Report vulnerabilities privately to protoscience@anulum.li. Do not include credentials or confidential evidence.
+  - type: input
+    id: source
+    attributes:
+      label: Source revision and environment
+      description: Give the exact source revision, Python version and platform used.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Give the actual command or producer/consumer path and minimal non-sensitive input.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed behaviour
+      description: Identify the field, error or compatibility invariant and actual diagnostic.
+    validations:
+      required: true
