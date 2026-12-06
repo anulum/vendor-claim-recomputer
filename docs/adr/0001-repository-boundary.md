@@ -5,14 +5,40 @@ Commercial license available
 © Code 2020–2026 Miroslav Šotek. All rights reserved.
 ORCID: 0009-0009-3560-0851
 Contact: www.anulum.li | protoscience@anulum.li
-VENDOR-CLAIM-RECOMPUTER — repository construction preview
+VENDOR-CLAIM-RECOMPUTER — repository foundation
 -->
-# Repository boundary
 
-Status: proposed construction profile.
+# Decision: keep independent recomputation of published claims in Vendor Claim Recomputer
 
-Bind an external technical claim to its source, reproduce its metric and report the scope and outcome of independent verification.
+## Context
 
-Freeze a primary-source claim, units, workload and independent implementation. For the decoder claim consume Q07's qualified public result.
+Published hardware metrics are compared without a way to check them. A tool that recomputes each claim from its released raw data under a pinned protocol turns a stated number into a checked one, or states exactly why it cannot.
 
-Acceptance requires this independent check: Refuse absent source rights, a substituted workload or denominator. Render confirmed, contradicted and insufficient-evidence cases with the original claim intact.
+## Decision
+
+**What Vendor Claim Recomputer owns:**
+- claim;
+- recompute protocol;
+- data release;
+- verdict.
+
+**What it imports:** none from the group's other repositories; it reads their public records by digest.
+
+**Owned elsewhere:**
+
+| Responsibility | Owner |
+|---|---|
+| execution on quantum hardware | SCPN QC HAL |
+| error-correction analysis | SCPN QC QEC |
+| benchmarks | SCPN QC Bench |
+
+## Consequences
+
+**What can be qualified now:** repository governance and validation tooling, before domain code exists.
+
+**What it cannot qualify:** unimplemented schemas, checks or records.
+
+**Architectural consequences:**
+- Every verdict names its protocol version.
+- The original claim is stored unchanged beside the verdict.
+- A dependency between the group's repositories is a pinned local release (a wheel and its digest), never a sibling path or an editable install, and it points one way only.

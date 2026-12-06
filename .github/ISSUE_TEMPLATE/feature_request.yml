@@ -4,28 +4,29 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# VENDOR-CLAIM-RECOMPUTER — complete versioned interface proposal
-name: Contract proposal
-description: Propose an owned versioned boundary with actual consumers.
+# VENDOR-CLAIM-RECOMPUTER — repository foundation
+name: Feature request
+description: Propose a complete user workflow and measurable acceptance.
+title: ""
 body:
   - type: textarea
-    id: boundary
+    id: workflow
     attributes:
-      label: Producer, consumer and upstream source
-      description: Explain the actual ownership and dependency direction.
-    validations:
-      required: true
-  - type: textarea
-    id: semantics
-    attributes:
-      label: Complete semantics and compatibility
-      description: State fields, units, shapes, precision, absence/refusal and version transitions.
+      label: User workflow
+      description: Explain inputs, outputs and the concrete comparison or diagnostic need.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Verification and adoption
-      description: Describe real entry points, positive/negative cases, installed consumers and source provenance.
+      label: Sources and acceptance
+      description: Identify independent references, framework requirements, limits and expected observable outcomes.
+    validations:
+      required: true
+  - type: textarea
+    id: integration
+    attributes:
+      label: Integration and compatibility
+      description: Describe existing producers, consumers and affected counterparts.
     validations:
       required: true

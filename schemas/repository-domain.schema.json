@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capabilities": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "claims": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "domain_runtime_dependencies": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "evidence_maturity": {
+      "const": "architecture_only"
+    },
+    "lifecycle": {
+      "const": "public_repository"
+    },
+    "owner_group": {
+      "const": "SCPN-QUANTUM-COMPUTING-SYSTEMS"
+    },
+    "planned_owned_schema_ids": {
+      "const": [
+        "vendor_claim_recomputer.claim.v1",
+        "vendor_claim_recomputer.recompute_protocol.v1",
+        "vendor_claim_recomputer.data_release.v1",
+        "vendor_claim_recomputer.verdict.v1"
+      ]
+    },
+    "public_remote": {
+      "const": "https://github.com/anulum/vendor-claim-recomputer"
+    },
+    "qualified_owned_schema_ids": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "repository_name": {
+      "const": "VENDOR-CLAIM-RECOMPUTER"
+    },
+    "tooling_python": {
+      "additionalProperties": false,
+      "properties": {
+        "actual_version": {
+          "const": "3.13.16"
+        },
+        "design_baseline": {
+          "const": "3.13"
+        },
+        "development_lock_sha256": {
+          "const": "2ef73c508dc03d300587fe373932befcde5c93e4967623bdcc956a853531642b"
+        },
+        "supported_range": {
+          "const": ">=3.13.16,<3.14"
+        }
+      },
+      "required": [
+        "actual_version",
+        "design_baseline",
+        "development_lock_sha256",
+        "supported_range"
+      ],
+      "type": "object"
+    },
+    "validation_profile": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "gotm.enterprise-repository-tier0.local-scaffold"
+        },
+        "profile_sha256": {
+          "const": "f453a70eae008c41f8d26a1f495ec3636f64739bcedb9caac0bdf8774300905c"
+        },
+        "revision": {
+          "const": "2026-10-04"
+        },
+        "standard_sha256": {
+          "const": "8421674a61444474447fad2f4d2bfc54dc5a1ea12ae988785e57dbcab385938c"
+        }
+      },
+      "required": [
+        "id",
+        "profile_sha256",
+        "revision",
+        "standard_sha256"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "capabilities",
+    "claims",
+    "domain_runtime_dependencies",
+    "evidence_maturity",
+    "lifecycle",
+    "owner_group",
+    "planned_owned_schema_ids",
+    "public_remote",
+    "qualified_owned_schema_ids",
+    "repository_name",
+    "tooling_python",
+    "validation_profile"
+  ],
+  "title": "Vendor Claim Recomputer local repository metadata",
+  "type": "object"
+}

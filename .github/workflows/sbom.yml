@@ -4,48 +4,63 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# VENDOR-CLAIM-RECOMPUTER — dependency inventory
-name: Dependency inventory
-"on":
-  workflow_dispatch:
+# VENDOR-CLAIM-RECOMPUTER — bounded repository workflows
+
+name: Tooling software inventory
+'on':
+  push: {}
+  pull_request: {}
+  workflow_dispatch: {}
 permissions:
   contents: read
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
 env:
-  TMPDIR: ${{ github.workspace }}/.artifacts/tmp
-  PIP_CACHE_DIR: ${{ github.workspace }}/.artifacts/pip
-  PRE_COMMIT_HOME: ${{ github.workspace }}/.artifacts/pre-commit
-  MYPY_CACHE_DIR: ${{ github.workspace }}/.artifacts/mypy
-  RUFF_CACHE_DIR: ${{ github.workspace }}/.artifacts/ruff
-  PYTHONDONTWRITEBYTECODE: '1'
-  UV_CACHE_DIR: ${{ github.workspace }}/.artifacts/uv-cache
   UV_LINK_MODE: hardlink
+  UV_CACHE_DIR: ${{ github.workspace }}/.tool-cache/uv-cache
+  TMPDIR: ${{ github.workspace }}/.tool-cache/tmp
+  PRE_COMMIT_HOME: ${{ github.workspace }}/.tool-cache/pre-commit
+  PYTHONDONTWRITEBYTECODE: '1'
 jobs:
-  inventory:
-    name: Dependency inventory / development and build SBOM
+  validation:
+    name: Tooling software inventory
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      CI_JOB_CLASS: inventory
+      CI_SOURCE_SCOPE: maintained-python-and-repository
     steps:
-      - name: Read exact source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Prepare owned temporary paths
-        run: mkdir -p .artifacts/tmp .artifacts/pip .artifacts/pre-commit
-      - name: Select pinned Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: '3.13.16'
-      - name: Select pinned uv
-        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          checksum: 23f02075b652bb1df64178cfae41b5caf160822e720e2663568f3f5d63bc52c0
-          enable-cache: false
-      - name: Install exact development and build locks
-        run: make dev
-      - name: Run actual native checks
-        run: |
-          make sbom
+    - name: Read the exact source
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 0
+    - name: Prepare local cache directories
+      run: mkdir -p .tool-cache/tmp .tool-cache/uv-cache .tool-cache/pre-commit .tool-cache/reports
+    - name: Select the verified uv release
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+      with:
+        version: 0.13.12
+        checksum: 0bc2e0afabc7791518b20545e54bc5dec8c401b4063ce4b5060133a73210f8ee
+        python-version: 3.13.16
+        python-arch: x86_64
+        enable-cache: true
+        save-cache: false
+        cache-local-path: .tool-cache/uv-cache
+        cache-dependency-glob: |-
+          requirements-dev.txt
+          requirements-rejection.txt
+          pyproject.toml
+        download-from-astral-mirror: false
+    - name: Create the actual tooling environment
+      run: |-
+        uv venv --python 3.13.16 .venv
+        uv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt
+    - name: Verify native executable identities
+      run: make native-tools
+    - name: Generate a reproducible actual inventory
+      run: make sbom

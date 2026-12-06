@@ -5,8 +5,13 @@ Commercial license available
 © Code 2020–2026 Miroslav Šotek. All rights reserved.
 ORCID: 0009-0009-3560-0851
 Contact: www.anulum.li | protoscience@anulum.li
-VENDOR-CLAIM-RECOMPUTER — repository construction preview
+VENDOR-CLAIM-RECOMPUTER — repository foundation
 -->
-# Private security reports
 
-Send the affected revision, impact and safe diagnostic evidence privately to protoscience@anulum.li. Exclude credentials, lab identifiers and restricted design files. The maintainer coordinates assessment and remediation.
+# Reporting a concern
+
+The repository has no released executable runtime or hosted service. No released version is represented as supported or independently assessed.
+
+Report a suspected vulnerability privately to Miroslav Šotek at protoscience@anulum.li. Include the affected source revision, environment and a bounded description of the observable behaviour. Do not post credentials, data without redistribution rights or sensitive files in a public report.
+
+The maintainer coordinates assessment and any disclosure. No guaranteed response or remediation time is claimed. A source or signature check does not establish runtime isolation, the correctness of a verdict or permission to publish one.

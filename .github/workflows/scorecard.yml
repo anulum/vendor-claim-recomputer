@@ -4,58 +4,34 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# VENDOR-CLAIM-RECOMPUTER — read-only heuristic evidence, no compliance claim
-name: Scorecard observation
-"on":
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-env:
-  TMPDIR: ${{ github.workspace }}/.artifacts/tmp
-  PIP_CACHE_DIR: ${{ github.workspace }}/.artifacts/pip
-  PRE_COMMIT_HOME: ${{ github.workspace }}/.artifacts/pre-commit
-  MYPY_CACHE_DIR: ${{ github.workspace }}/.artifacts/mypy
-  RUFF_CACHE_DIR: ${{ github.workspace }}/.artifacts/ruff
-  PYTHONDONTWRITEBYTECODE: '1'
-  UV_CACHE_DIR: ${{ github.workspace }}/.artifacts/uv-cache
-  UV_LINK_MODE: hardlink
+# VENDOR-CLAIM-RECOMPUTER — bounded repository workflows
+name: OpenSSF Scorecard
+'on':
+  push:
+    branches:
+    - main
+  schedule:
+  - cron: '3 5 * * 1'
+permissions: {}
 jobs:
-  observation:
-    name: Scorecard / exact repository observation
+  publication:
+    name: OpenSSF Scorecard publication
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    if: ${{ github.event.repository.private == false }}
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - name: Read exact source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Prepare owned temporary paths
-        run: mkdir -p .artifacts/tmp .artifacts/pip .artifacts/pre-commit
-      - name: Select pinned Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: '3.13.16'
-      - name: Select pinned uv
-        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          checksum: 23f02075b652bb1df64178cfae41b5caf160822e720e2663568f3f5d63bc52c0
-          enable-cache: false
-      - name: Install exact development and build locks
-        run: make dev
-      - name: Fetch and verify exact Scorecard executable
-        run: |
-          mkdir -p .artifacts/scorecard
-          curl --fail --silent --show-error --location --max-time 120 --output .artifacts/scorecard/scorecard.tar.gz https://github.com/ossf/scorecard/releases/download/v5.6.0/scorecard_5.6.0_linux_amd64.tar.gz
-          printf '%s  %s\n' 19bde07129450cb65a95c6e3b9f34e034341579e6f0e241546ec3ae6efb2dd9a .artifacts/scorecard/scorecard.tar.gz | sha256sum --check --strict
-          tar --extract --gzip --file .artifacts/scorecard/scorecard.tar.gz --directory .artifacts/scorecard --no-same-owner scorecard
-      - name: Observe actual selected repository revision
-        env:
-          GITHUB_AUTH_TOKEN: ${{ github.token }}
-        run: |
-          timeout 300s .artifacts/scorecard/scorecard --repo="${GITHUB_REPOSITORY}" --commit="${GITHUB_SHA}" --format=json --output=.artifacts/scorecard/results.json
-          test -s .artifacts/scorecard/results.json
-          .venv/bin/python -m json.tool .artifacts/scorecard/results.json
+    - name: Read the exact source
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 0
+    - name: Analyse and publish the Scorecard result
+      uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5
+      with:
+        results_file: scorecard-results.json
+        results_format: json
+        publish_results: true
+        fail_on_publish_error: true

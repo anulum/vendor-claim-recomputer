@@ -5,11 +5,13 @@ Commercial license available
 © Code 2020–2026 Miroslav Šotek. All rights reserved.
 ORCID: 0009-0009-3560-0851
 Contact: www.anulum.li | protoscience@anulum.li
-VENDOR-CLAIM-RECOMPUTER — versioned quantum boundary contracts
+VENDOR-CLAIM-RECOMPUTER — repository foundation
 -->
+
 # Contributors
 
-- Miroslav Šotek — concepts, ownership and project direction; ORCID 0009-0009-3560-0851.
-- Arcane Sapience — architecture, engineering and documentation contributions.
+Miroslav Šotek — project concepts, architecture and software ownership. ORCID: https://orcid.org/0009-0009-3560-0851.
 
-Contributor attribution describes actual contribution and does not imply independent review or certification.
+Arcane Sapience — development collaboration.
+
+Third-party software, framework implementations and reference material retain their respective authorship and licences. Presence in a planned integration does not imply contribution to, endorsement of or qualification by this project.

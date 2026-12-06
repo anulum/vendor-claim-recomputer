@@ -5,10 +5,11 @@ Commercial license available
 © Code 2020–2026 Miroslav Šotek. All rights reserved.
 ORCID: 0009-0009-3560-0851
 Contact: www.anulum.li | protoscience@anulum.li
-VENDOR-CLAIM-RECOMPUTER — versioned quantum boundary contracts
+VENDOR-CLAIM-RECOMPUTER — repository foundation
 -->
-# Code of conduct
 
-Treat contributors with respect. Critique evidence and implementation, avoid personal attacks, harassment, discriminatory language and unwanted contact. Protect private information and permit good-faith correction of mistakes.
+# Contributor conduct
 
-Report a concern privately to protoscience@anulum.li. Miroslav Šotek handles moderation, can request changes or remove abusive participation, and may restrict access when behaviour continues. Reports are considered with proportionate confidentiality; the reporting route does not imply guaranteed secrecy or a response time unsupported by an actual staffed service.
+Contributors treat people respectfully, attribute sources accurately and report technical disagreements with reproducible evidence. Harassment, discrimination, threats and disclosure of private information are unacceptable.
+
+Report conduct concerns privately to Miroslav Šotek at protoscience@anulum.li. Include only information needed to assess the concern and avoid distributing private correspondence. The maintainer may request correction, restrict participation or remove harmful content. No response-time commitment is advertised.

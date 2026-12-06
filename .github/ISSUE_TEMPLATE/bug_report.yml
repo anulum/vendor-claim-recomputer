@@ -4,31 +4,29 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# VENDOR-CLAIM-RECOMPUTER — source and interface defect report
-name: Contract or tooling defect
-description: Report a reproducible boundary or development-tool problem.
+# VENDOR-CLAIM-RECOMPUTER — repository foundation
+name: Bug report
+description: Report reproducible behaviour in an implemented surface.
+title: ""
 body:
-  - type: markdown
+  - type: textarea
+    id: behaviour
     attributes:
-      value: Report vulnerabilities privately to protoscience@anulum.li. Do not include credentials or confidential evidence.
-  - type: input
+      label: Expected and observed behaviour
+      description: Identify the actual implemented surface; preserve failed or incomplete outcomes.
+    validations:
+      required: true
+  - type: textarea
     id: source
     attributes:
-      label: Source revision and environment
-      description: Give the exact source revision, Python version and platform used.
+      label: Source and environment
+      description: Include the exact source revision, interpreter, toolchain and dependency versions.
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Reproduction
-      description: Give the actual command or producer/consumer path and minimal non-sensitive input.
-    validations:
-      required: true
-  - type: textarea
-    id: outcome
-    attributes:
-      label: Expected and observed behaviour
-      description: Identify the field, error or compatibility invariant and actual diagnostic.
+      label: Reproduction and references
+      description: Supply bounded legally shareable inputs and commands; exclude data without redistribution rights, private data and credentials.
     validations:
       required: true

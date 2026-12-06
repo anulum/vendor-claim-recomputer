@@ -5,10 +5,21 @@ Commercial license available
 © Code 2020–2026 Miroslav Šotek. All rights reserved.
 ORCID: 0009-0009-3560-0851
 Contact: www.anulum.li | protoscience@anulum.li
-VENDOR-CLAIM-RECOMPUTER — repository construction preview
+VENDOR-CLAIM-RECOMPUTER — repository foundation
 -->
-# Change evidence
 
-Describe affected producers and consumers, accepted and refused inputs, recovery, compatibility and the exact checks run.
+## Behaviour and scope
 
-Repository scope: Bind an external technical claim to its source, reproduce its metric and report the scope and outcome of independent verification.
+Describe the concrete change and the actual public entry points that exercise it.
+
+## Evidence
+
+Record exact source and environment identities, relevant commands and observed results. Include affected counterpart semantics, documentation and benchmarks where applicable. Explain unavailable references and remaining limitations.
+
+## Compatibility and data
+
+Describe compatibility, dependency and source-format effects. Confirm that fixtures and included assets have appropriate provenance and contain no private data.
+
+## Reversion
+
+State how to revert the change while preserving prior results and user data.

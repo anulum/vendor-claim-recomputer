@@ -5,12 +5,35 @@ Commercial license available
 © Code 2020–2026 Miroslav Šotek. All rights reserved.
 ORCID: 0009-0009-3560-0851
 Contact: www.anulum.li | protoscience@anulum.li
-VENDOR-CLAIM-RECOMPUTER — repository construction preview
+VENDOR-CLAIM-RECOMPUTER — repository foundation
 -->
-# Construction sequence
 
-Freeze a primary-source claim, units, workload and independent implementation. For the decoder claim consume Q07's qualified public result.
+# Roadmap
 
-Refuse absent source rights, a substituted workload or denominator. Render confirmed, contradicted and insufficient-evidence cases with the original claim intact.
+## Current foundation
 
-Install the candidate outside the source tree, verify a real consumer and exercise withdrawal before proposing an independent release.
+**Being qualified:**
+- repository identity and legal texts;
+- architecture and governance;
+- native documentation;
+- dedicated validation tools.
+
+**Domain capabilities and claims:** empty.
+
+## Capability milestones
+
+1. **Claim and data-release records** with licence checks.
+2. **Recompute protocols** for the first metric families.
+3. **Sealed verdicts** and the Studio view.
+
+**Enrolled with every implementation change:**
+- strict native typing and linting;
+- native documentation;
+- meaningful statement and branch coverage;
+- affected boundary tests and benchmarks.
+
+**Requires its own evidence and explicit approval:**
+- any live or hardware campaign;
+- public activation and release.
+
+No availability date is promised. No performance or productivity gain is promised either.

@@ -1,12 +1,19 @@
 {
-  "title": "VENDOR-CLAIM-RECOMPUTER",
-  "description": "Bind an external technical claim to its source, reproduce its metric and report the scope and outcome of independent verification.",
   "creators": [
     {
+      "affiliation": "ANULUM",
       "name": "Šotek, Miroslav",
       "orcid": "0009-0009-3560-0851"
     }
   ],
+  "description": "Architecture-only repository validation tooling and design for an independent tool that recomputes published quantum hardware performance claims from released raw data under pinned protocols and seals a verdict per claim. No protocol or record schema is released.",
+  "keywords": [
+    "quantum hardware",
+    "benchmark verification",
+    "reproducibility",
+    "performance claims"
+  ],
   "license": "AGPL-3.0-or-later",
+  "title": "Vendor Claim Recomputer",
   "upload_type": "software"
 }

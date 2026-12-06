@@ -5,8 +5,17 @@ Commercial license available
 © Code 2020–2026 Miroslav Šotek. All rights reserved.
 ORCID: 0009-0009-3560-0851
 Contact: www.anulum.li | protoscience@anulum.li
-VENDOR-CLAIM-RECOMPUTER — repository construction preview
+VENDOR-CLAIM-RECOMPUTER — repository foundation
 -->
-# Changes
 
-The construction preview describes the intended repository boundary. Accepted product changes and releases are recorded against independently verified revisions.
+# Changelog
+
+## [Unreleased] - 2026-12-02
+
+### Added
+
+- Repository foundation at architecture-only maturity: identity and legal texts, governance, architecture and threat model, native documentation, the seven repository validation controls, the single process launcher and seven bounded workflows. It replaces the construction preview of 2026-12-02.
+- Four planned record schemas, declared by name only; none is registered or qualified.
+- CI runs the tests in four duration-balanced shards beside the repository checks. A plan job assigns every test module to exactly one shard, longest first, from the durations recorded on main; a combine job states full acceptance only after it verifies that each shard ran exactly its planned modules, each test once, with no failure or skip, and that the shards' raw coverage combines to 100 %.
+- Each test shard's observations open with the interpreter profile: the optimisation level, pytest's assertion mode, the Python and pytest versions and the loaded plugins. The combine job refuses a missing, malformed, optimised, non-rewriting or disagreeing profile.
+- The Scorecard workflow publishes its result to the OpenSSF Scorecard service from one job, the single exception to the read-only workflow rule: it holds an identity token besides read access to the contents.

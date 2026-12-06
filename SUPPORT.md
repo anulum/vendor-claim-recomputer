@@ -5,8 +5,13 @@ Commercial license available
 © Code 2020–2026 Miroslav Šotek. All rights reserved.
 ORCID: 0009-0009-3560-0851
 Contact: www.anulum.li | protoscience@anulum.li
-VENDOR-CLAIM-RECOMPUTER — repository construction preview
+VENDOR-CLAIM-RECOMPUTER — repository foundation
 -->
+
 # Support
 
-Contact protoscience@anulum.li with the source revision, minimal public input and expected observable. Use SECURITY.md for confidential issues.
+For questions about project scope, licensing or contributions, contact Miroslav Šotek, ANULUM, at protoscience@anulum.li.
+
+The repository foundation is under construction. There is no released package, hosted service, installation support commitment or qualified verdict. Do not rely on planned records for a procurement, scientific or engineering decision.
+
+For a technical report, provide the exact source revision, runtime environment, expected behaviour and minimal legally shareable input; never attach data without redistribution rights, credentials or a file that is not public. Keep original outcomes and state which references or environments were unavailable. See [contributing](CONTRIBUTING.md).
