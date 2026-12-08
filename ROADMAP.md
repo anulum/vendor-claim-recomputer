@@ -13,6 +13,7 @@ VENDOR-CLAIM-RECOMPUTER — repository foundation
 ## Current foundation
 
 **Being qualified:**
+
 - repository identity and legal texts;
 - architecture and governance;
 - native documentation;
@@ -27,12 +28,14 @@ VENDOR-CLAIM-RECOMPUTER — repository foundation
 3. **Sealed verdicts** and the Studio view.
 
 **Enrolled with every implementation change:**
+
 - strict native typing and linting;
 - native documentation;
 - meaningful statement and branch coverage;
 - affected boundary tests and benchmarks.
 
 **Requires its own evidence and explicit approval:**
+
 - any live or hardware campaign;
 - public activation and release.
 

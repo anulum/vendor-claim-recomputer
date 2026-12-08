@@ -316,3 +316,21 @@ def test_publication_workflow_cannot_run_for_pull_requests(candidate: Path) -> N
         "path": ".github/workflows/scorecard.yml",
         "code": "publication_triggers_not_selected",
     } in reasons
+
+
+@pytest.mark.parametrize(
+    "triggers", [{"push": {}, "pull_request": {}}, {"pull_request_target": {}}]
+)
+def test_dependency_review_runs_only_on_pull_requests(candidate: Path, triggers: object) -> None:
+    """Refuse a review that also runs on push or on the privileged pull_request_target event."""
+    assert _api(candidate, 0) == []
+    path = candidate / ".github/workflows/dependency-review.yml"
+    text = path.read_text(encoding="utf-8")
+    replaced = text.replace("'on':\n  pull_request: {}\n", "'on': " + json.dumps(triggers) + "\n")
+    assert replaced != text
+    path.unlink()
+    path.write_text(replaced, encoding="utf-8")
+    assert {
+        "path": ".github/workflows/dependency-review.yml",
+        "code": "required_trigger_surface_filtered",
+    } in _api(candidate, 2)

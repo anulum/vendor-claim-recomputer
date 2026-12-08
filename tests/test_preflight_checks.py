@@ -180,6 +180,14 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
         ".tool-cache/native/bin/gitleaks",
         ".tool-cache/native/licences/actionlint/LICENSE.txt",
         ".tool-cache/native/licences/gitleaks/LICENSE",
+        ".tool-cache/native/bin/lychee",
+        ".tool-cache/native/bin/osv-scanner",
+        ".tool-cache/native/licences/lychee/LICENSE-MIT",
+        ".tool-cache/native/licences/osv-scanner/LICENSE",
+        ".tool-cache/native/bin/vale",
+        ".tool-cache/native/licences/vale/LICENSE",
+        ".tool-cache/native/bin/axe-core",
+        ".tool-cache/native/licences/axe-core/package/LICENSE",
     ):
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -216,7 +224,7 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
     actual = {canonicalize_name(x["name"]): x["version"] for x in bom["components"]}
     expected = {canonicalize_name(x.metadata["Name"]): x.version for x in distributions()}
     assert actual == expected
-    assert len(actual) == 104
+    assert len(actual) == 120
     assert bom["bomFormat"] == "CycloneDX"
 
     target = tmp_path / ".tool-cache/reports/source.spdx"

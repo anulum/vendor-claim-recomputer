@@ -26,6 +26,12 @@ SOURCE = Path(__file__).resolve().parents[1]
 ARCHIVES = (
     "actionlint_1.7.12_linux_amd64.tar.gz",
     "gitleaks_8.30.1_linux_x64.tar.gz",
+    "lychee-x86_64-unknown-linux-gnu.tar.gz",
+    "lychee_0.24.2_LICENSE-MIT",
+    "osv-scanner_2.7.1_linux_amd64",
+    "osv-scanner_2.7.1_LICENSE",
+    "vale_3.30.0_Linux_64-bit.tar.gz",
+    "axe-core-4.14.1.tgz",
 )
 BINARY = ".tool-cache/native/bin/actionlint"
 LICENCE = ".tool-cache/native/licences/gitleaks/LICENSE"
@@ -95,6 +101,21 @@ def test_real_installation_matches_official_bytes_and_runs_native_versions(insta
             "version",
             "8.30.1",
         ),
+        "lychee": (
+            "87e6e75195df5753f08c53b5c0a13694b8328edd8df009914ae9e29b5000162d",
+            "--version",
+            "lychee 0.24.2",
+        ),
+        "osv-scanner": (
+            "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8",
+            "--version",
+            "osv-scanner version: 2.7.1",
+        ),
+        "vale": (
+            "822f87851b183dbc2734cae16ad12df02a4277cf67d1175b7b198d2960531629",
+            "--version",
+            "vale version 3.30.0",
+        ),
     }
     for name, (digest, argument, version) in expected.items():
         binary = installed / ".tool-cache/native/bin" / name
@@ -108,6 +129,10 @@ def test_real_installation_matches_official_bytes_and_runs_native_versions(insta
         )
         assert actual.stdout.splitlines()[0] == version
     assert (installed / LICENCE).read_text().startswith("MIT License")
+    lychee = installed / ".tool-cache/native/licences/lychee/LICENSE-MIT"
+    assert lychee.read_text().startswith("MIT License")
+    osv = installed / ".tool-cache/native/licences/osv-scanner/LICENSE"
+    assert "Apache License" in osv.read_text()
     assert _codes(installed) == (0, set())
 
 
@@ -134,7 +159,7 @@ def test_read_only_verification_never_installs_missing_tools(candidate: Path) ->
     """Distinguish missing native files from permission to install them."""
     report = bootstrap_native_tools(candidate)
     assert report.exit_code == 3
-    assert len(report.reasons) == 4
+    assert len(report.reasons) == 12
     assert not (candidate / ".tool-cache/native").exists()
 
 
@@ -152,7 +177,7 @@ def test_source_receipt_cannot_reselect_the_bootstrap_policy(
         receipt.write_bytes(original + b" ")
     elif mutation == "same_size":
         receipt.write_bytes(
-            original.replace(b"VENDOR-CLAIM-RECOMPUTER", b"VENDOR-CLAIM-RECOMPUTEr", 1)
+            original.replace(b"VENDOR-CLAIM-RECOMPUTER", b"vendor-claim-recomputer", 1)
         )
     code, reasons = _codes(candidate, install=True)
     assert code == (3 if mutation == "missing" else 2)
@@ -203,6 +228,34 @@ def test_existing_native_members_are_never_silently_replaced(
     before = path.lstat().st_mtime_ns
     assert _codes(installed, install=True)[0] == 2
     assert path.lstat().st_mtime_ns == before
+
+
+@pytest.mark.parametrize("download", ["lychee_0.24.2_LICENSE-MIT", "osv-scanner_2.7.1_LICENSE"])
+@pytest.mark.parametrize("mutation", ["missing", "same_size"])
+def test_separately_downloaded_licence_is_admitted_before_installation(
+    candidate: Path, download: str, mutation: str
+) -> None:
+    """Refuse a missing or changed licence download and install nothing of that tool."""
+    path = candidate / ".tool-cache/native-downloads" / download
+    original = path.read_bytes()
+    path.unlink()
+    if mutation == "same_size":
+        path.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+    tool = download.split("_", 1)[0]
+    code, reasons = _codes(candidate, install=True)
+    assert code == (3 if mutation == "missing" else 2)
+    assert reasons == (
+        {"native_file_unavailable"} if mutation == "missing" else {"native_archive_not_selected"}
+    )
+    assert not (candidate / ".tool-cache/native/bin" / tool).exists()
+    assert (candidate / ".tool-cache/native/bin/gitleaks").is_file()
+
+
+def test_executable_download_is_installed_byte_for_byte(installed: Path) -> None:
+    """Install a download that is itself the executable without reading it as an archive."""
+    download = installed / ".tool-cache/native-downloads/osv-scanner_2.7.1_linux_amd64"
+    binary = installed / ".tool-cache/native/bin/osv-scanner"
+    assert binary.read_bytes() == download.read_bytes()
 
 
 def test_binary_must_remain_executable(installed: Path) -> None:

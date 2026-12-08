@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-PROVENANCE_SHA256 = "c40f7cdd313a3a16d43dc2189f2c03723c70b73cb083486146203856d24e44d3"
+PROVENANCE_SHA256 = "f25db5d2a51317df8177a1ecc76a646966cd2d69ee6b56baabec06799a8a9558"
 ROLES = {
     "ci.yml": "correctness",
     "pre-commit.yml": "hook-parity",
@@ -21,8 +21,21 @@ ROLES = {
     "codeql.yml": "analysis",
     "sbom.yml": "inventory",
     "scorecard.yml": "publication",
+    "dependency-review.yml": "review",
+}
+HARDEN_RUNNER = "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab"
+HARDEN_INPUTS: dict[str, object] = {"egress-policy": "audit"}
+HARDEN_STEP: dict[str, object] = {
+    "name": "Harden the runner and record its egress",
+    "uses": HARDEN_RUNNER,
+    "with": HARDEN_INPUTS,
 }
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+DEPENDENCY_REVIEW = "actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec"
+DEPENDENCY_REVIEW_INPUTS: dict[str, object] = {
+    "fail-on-severity": "low",
+    "comment-summary-in-pr": "never",
+}
 SETUP_UV = "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"
 CODEQL_INIT = "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934"
 CODEQL_ANALYZE = "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934"
@@ -33,6 +46,7 @@ PUBLICATION_TRIGGERS: dict[str, object] = {
     "schedule": [{"cron": "3 5 * * 1"}],
 }
 PUBLICATION_STEPS: list[dict[str, object]] = [
+    HARDEN_STEP,
     {
         "name": "Read the exact source",
         "uses": CHECKOUT,
@@ -54,6 +68,7 @@ MAX_BYTES = 262_144
 
 
 BASE_OPERATIONS: list[tuple[str, str]] = [
+    ("uses", HARDEN_RUNNER),
     ("uses", "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"),
     (
         "run",
@@ -76,7 +91,13 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
         ("uses", "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934"),
         ("uses", "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934"),
     ],
-    "docs.yml": [*BASE_OPERATIONS, ("run", "make docs")],
+    "docs.yml": [
+        *BASE_OPERATIONS,
+        ("run", "make native-tools"),
+        ("run", "make links"),
+        ("run", "make accessibility"),
+    ],
+    "dependency-review.yml": [*BASE_OPERATIONS[:2], ("uses", DEPENDENCY_REVIEW)],
     "pre-commit.yml": [*BASE_OPERATIONS, ("run", "make native-tools"), ("run", "make hook-check")],
     "sbom.yml": [*BASE_OPERATIONS, ("run", "make native-tools"), ("run", "make sbom")],
     "security-audit.yml": [
@@ -137,14 +158,15 @@ _REJECTION_ENVIRONMENT = {
     + "/.tool-cache/python-rejection/bin/python"
 }
 _SETUP_STEPS: list[dict[str, object]] = [
+    HARDEN_STEP,
     {
         "name": "Read the exact source",
         "uses": CHECKOUT,
         "with": {"persist-credentials": False, "fetch-depth": 0},
     },
-    {"name": "Prepare local cache directories", "run": BASE_OPERATIONS[1][1]},
+    {"name": "Prepare local cache directories", "run": BASE_OPERATIONS[2][1]},
     {"name": "Select the verified uv release", "uses": SETUP_UV, "with": SETUP_UV_INPUTS},
-    {"name": "Create the actual tooling environment", "run": BASE_OPERATIONS[3][1]},
+    {"name": "Create the actual tooling environment", "run": BASE_OPERATIONS[4][1]},
 ]
 _RUNTIME_STEPS: list[dict[str, object]] = [
     {"name": "Provision the real unsupported-runtime fixture", "run": REJECTION_FIXTURE},
@@ -335,7 +357,7 @@ CI_JOBS: dict[str, dict[str, object]] = {
             "RECORD_RESULT": _expression("needs.record.result"),
             "RECORD_REQUIRED": _expression(_MAIN_PUSH),
         },
-        "steps": [{"name": "Require every real result", "run": _GATE_COMMAND}],
+        "steps": [HARDEN_STEP, {"name": "Require every real result", "run": _GATE_COMMAND}],
     },
 }
 
@@ -389,6 +411,10 @@ class WorkflowReport:
 def _action_valid(action: str, inputs: object) -> bool:
     if not isinstance(inputs, dict):
         return False
+    if action == HARDEN_RUNNER:
+        return inputs == HARDEN_INPUTS
+    if action == DEPENDENCY_REVIEW:
+        return inputs == DEPENDENCY_REVIEW_INPUTS
     if action == CHECKOUT:
         return inputs == {"persist-credentials": False, "fetch-depth": 0}
     if action == SETUP_UV:
@@ -500,7 +526,7 @@ def check_job_policy(name: str, job: object) -> list[WorkflowIssue]:
     name : str
         Trusted repository-relative required workflow name.
     job : object
-        Received YAML job object of one of the six workflows other than the
+        Received YAML job object of one of the seven workflows other than the
         correctness workflow, whose jobs have their exact contract.
 
     Returns
@@ -591,10 +617,11 @@ def check_job_policy(name: str, job: object) -> list[WorkflowIssue]:
         reasons.append(WorkflowIssue(name, "operation_sequence_not_selected"))
     required = {
         "pre-commit.yml": {"make hook-check", "make native-tools"},
-        "docs.yml": {"make docs"},
+        "docs.yml": {"make native-tools", "make links", "make accessibility"},
         "security-audit.yml": {"make source-audit", "make native-tools"},
         "sbom.yml": {"make sbom", "make native-tools"},
         "codeql.yml": set(),
+        "dependency-review.yml": set(),
     }[Path(name).name]
     if CHECKOUT not in actions or not required.issubset(runs):
         reasons.append(WorkflowIssue(name, "required_surface_omitted"))

@@ -34,6 +34,10 @@ jobs:
       CI_JOB_CLASS: documentation
       CI_SOURCE_SCOPE: maintained-python-and-repository
     steps:
+    - name: Harden the runner and record its egress
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab
+      with:
+        egress-policy: audit
     - name: Read the exact source
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
@@ -60,5 +64,9 @@ jobs:
       run: |-
         uv venv --python 3.13.16 .venv
         uv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt
-    - name: Build the real documentation
-      run: make docs
+    - name: Verify native executable identities
+      run: make native-tools
+    - name: Build the real documentation and check every internal link
+      run: make links
+    - name: Check every built page against WCAG 2.2 A and AA
+      run: make accessibility

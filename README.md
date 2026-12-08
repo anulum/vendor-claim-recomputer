@@ -33,6 +33,7 @@ Vendor Claim Recomputer is part of the **SCPN Quantum Computing Systems** group 
 There is no recompute or verdict command, no registered record format, and no recomputed claim or verdict.
 
 **What does not exist yet:**
+
 - a recompute protocol or its CI;
 - a claim or data-release record;
 - a verdict;
@@ -60,6 +61,7 @@ There is no recompute or verdict command, no registered record format, and no re
 **Downstream:** library and command-line users, and the Studio typed-document viewer, read its verdicts by digest.
 
 **Explicit non-claims and operating boundaries:**
+
 - Absent source rights, a substituted workload or a substituted denominator lead to refusal.
 - Confirmed, contradicted and insufficient-evidence cases are all shown, with the original claim intact.
 - It is independent of what it checks: it never imports another repository's internals and reads only public records and releases, by digest.
@@ -67,6 +69,7 @@ There is no recompute or verdict command, no registered record format, and no re
 ## Current tooling
 
 Repository controls inspect:
+
 - metadata and source attribution;
 - workflows and dependency alignment;
 - native documentation and repository inventory;
@@ -89,6 +92,7 @@ None of the planned record schemas is registered or qualified by this foundation
 Read [Architecture](ARCHITECTURE.md), [support](SUPPORT.md), [security reporting](SECURITY.md) and [citation metadata](CITATION.cff).
 
 **Not claimed:**
+
 - a hosted service, released package or DOI;
 - a public CI status;
 - a recomputed claim, a protocol or a verdict.
@@ -114,6 +118,7 @@ Source is licensed under [AGPL-3.0-or-later](LICENSE). A commercial licence is a
 </p>
 
 ## Text and data mining reservation
+
 The rightsholder, Miroslav Šotek (ANULUM), expressly reserves the use of the
 works in this repository for text and data mining, including the collection of
 this content for, and its use in, training, fine-tuning or evaluating machine

@@ -46,7 +46,12 @@ def _read(root: Path, name: str) -> bytes | WorkflowIssue:
 
 
 def _read_only_workflow_issues(name: str, value: dict[object, object]) -> list[WorkflowIssue]:
-    """Hold one of the six read-only workflows to its selected top level."""
+    """Hold one of the seven read-only workflows to its selected top level.
+
+    The dependency review runs only on pull requests, because it compares the dependency
+    graph of the pull request with its base; every other read-only workflow runs on push,
+    pull request and manual dispatch.
+    """
     reasons: list[WorkflowIssue] = []
     if set(value) - {"name", "on", "permissions", "concurrency", "defaults", "env", "jobs"}:
         reasons.append(WorkflowIssue(name, "workflow_fields_not_selected"))
@@ -59,7 +64,12 @@ def _read_only_workflow_issues(name: str, value: dict[object, object]) -> list[W
     }
     if value.get("env") != expected_env:
         reasons.append(WorkflowIssue(name, "tooling_environment_not_selected"))
-    if value.get("on") != {"push": {}, "pull_request": {}, "workflow_dispatch": {}}:
+    triggers: dict[str, object] = (
+        {"pull_request": {}}
+        if ROLES.get(Path(name).name) == "review"
+        else {"push": {}, "pull_request": {}, "workflow_dispatch": {}}
+    )
+    if value.get("on") != triggers:
         reasons.append(WorkflowIssue(name, "required_trigger_surface_filtered"))
     if value.get("permissions") != {"contents": "read"}:
         reasons.append(WorkflowIssue(name, "permissions_not_read_only"))
@@ -72,9 +82,9 @@ def _read_only_workflow_issues(name: str, value: dict[object, object]) -> list[W
 
 
 def validate_workflow_policy(root: Path) -> WorkflowReport:
-    """Inspect the seven required source-selected workflow definitions.
+    """Inspect the eight required source-selected workflow definitions.
 
-    Six are read-only. The seventh, the Scorecard publication, is the single
+    Seven are read-only. The eighth, the Scorecard publication, is the single
     job allowed an identity token, and is held to its own exact contract.
 
     Parameters

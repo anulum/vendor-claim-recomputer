@@ -82,11 +82,31 @@ The local pre-commit configuration runs native Ruff and NumPy docstrings, format
 
 ::: check_source_provenance
 
+## Semgrep
+
+The make semgrep target runs Semgrep with the local rules in .semgrep.yml over tools and tests: no shell subprocess, no eval or exec, no unsafe YAML load, no pickle, no racy temporary name and no os.system. It runs in the Semgrep container selected by digest in the Makefile, without network, with metrics and version checks off, and with the inputs mounted read-only. The source audit and the preflight run it; a finding fails the run.
+
+## Accessibility of the built site
+
+The make accessibility target serves the built site on loopback and runs axe-core on every page in the installed Chrome, through Playwright. Every WCAG 2.0, 2.1 and 2.2 A or AA violation refuses, whatever its impact. The axe-core release is a selected native file, checked by digest. The stylesheet docs/assets/stylesheets/accessibility.css raises the footer contrast and underlines links in running text, which the theme alone does not.
+
+::: check_accessibility
+
+## Commit subject
+
+The commit-msg hook conventional-subject runs tools/check_commit_subject.py on the message Git is about to record. The first line must start with a Conventional Commits type (build, chore, ci, docs, feat, fix, perf, refactor, revert, security, style or test), an optional scope and an optional breaking-change mark, then a colon and a space. The pattern is in .pre-commit-config.yaml. The check runs beside the repository's trailer gate, reports a fixed reason and never echoes the message.
+
+::: check_commit_subject
+
+## Style checks
+
+The make style target runs typos over every tracked file, yamllint over the YAML files, pymarkdown over the Markdown documents, Vale with the house prose style over the Markdown documents and toml-sort over the TOML files, and builds a draft changelog from the fragments in changelog.d with towncrier. The same checks run as commit hooks. Their configuration is in pyproject.toml, .yamllint.yml and .vale.ini. The house prose style refuses self-praise and American spellings at error level, and ignores code.
+
 ## Selected native tool files
 
-The native-tools target downloads exact official Linux x86-64 Actionlint and Gitleaks archives into the repository cache, checks their selected archive digests, then installs only their named executable and original licence files. The Python bootstrap itself makes no network requests and executes no binary. Its selected receipt and expected sizes/hashes are maintained source; a received receipt cannot select a new policy. Existing changed files and any linked path refuse instead of being overwritten. Default native-tools-check is read-only. Archive file identity is separate from reproducible-build, audit findings or hosted qualification.
+The native-tools target downloads exact official Linux x86-64 Actionlint, Gitleaks, lychee, OSV-Scanner and Vale release files into the repository cache, checks their selected digests, then installs only their named executable and original licence files. OSV-Scanner is published as a bare executable and lychee's archive carries no licence, so their licence texts are downloaded separately from the release commit and checked by digest before anything of that tool is installed. The Python bootstrap itself makes no network requests and executes no binary. Its selected receipt and expected sizes/hashes are maintained source; a received receipt cannot select a new policy. Existing changed files and any linked path refuse instead of being overwritten. Default native-tools-check is read-only. Archive file identity is separate from reproducible-build, audit findings or hosted qualification.
 
-The local commit hook verifies selected native file identity before the native Gitleaks hook uses the repository-local executable. The two original upstream MIT licence texts are retained next to their installed files. Exact source references and artifact digests are in native-tool-provenance.json. Run make native-tools before the first hook/test invocation in a new checkout; the tool-specific tests use the actual downloaded archives and execute the installed version commands. Missing inputs fail instead of being skipped.
+The local commit hook verifies selected native file identity before the native Gitleaks hook uses the repository-local executable. The original upstream licence texts (MIT for Actionlint, Gitleaks, lychee and Vale, Apache-2.0 for OSV-Scanner) are retained next to their installed files. The make links target checks every internal link and fragment of the built site with lychee, offline. The make dependency-audits target runs OSV-Scanner over both hash-locked requirement graphs beside pip-audit. Exact source references and artifact digests are in native-tool-provenance.json. Run make native-tools before the first hook/test invocation in a new checkout; the tool-specific tests use the actual downloaded archives and execute the installed version commands. Missing inputs fail instead of being skipped.
 
 The installer report uses gate native_tools and scope selected_native_files, with operation install or verify, status and all authored reasons. It follows the documented 4>3>2>0 exit precedence. Installation may create missing selected files; it preserves every existing file and reports output failures. Verification writes nothing. Neither operation asserts numerical, hardware, security-audit or hosted CI acceptance.
 
@@ -96,7 +116,7 @@ The installer report uses gate native_tools and scope selected_native_files, wit
 
 Development installation uses requirements-dev.txt both as the runtime lock and as isolated build constraints. This selects the hash-locked poetry-core backend for REUSE source builds. An isolated build with an incorrect backend artifact hash must refuse, even if the backend version matches. Cached installation and a fresh source build remain distinct evidence; neither proves bit-for-bit reproducibility of every installed payload.
 
-Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 24 direct development inputs, the complete 104-package reachable graph, original artifact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artifact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's selected source archive and locally built wheel metadata are recorded separately. There are no domain runtime dependencies.
+Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 30 direct development inputs, the complete 120-package reachable graph, original artifact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artifact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's selected source archive and locally built wheel metadata are recorded separately. There are no domain runtime dependencies.
 
 The command compares selected direct/hash locks, rejection-test lock, hooks, Make configuration, Python settings, native provenance and workflow inputs with maintained digests. It checks the actual executing interpreter, requires a virtual environment, compares every installed METADATA file, refuses unselected distribution metadata and requires the selected console files to exist and be executable. It also runs the read-only native-file verifier. Each input read is bounded to two MiB; the actual site-directory scan is bounded to 4096 entries. Source and metadata links, missing inputs and unsupported changes refuse with located fixed diagnostics. Received metadata cannot choose another path, policy, executable or error message.
 
@@ -128,8 +148,9 @@ colliding routes stop the renderer. Final inspection requires the actual policy
 HTML and compares its headings and visible content with the original source,
 so stale or missing policy pages cannot inherit a passing source inspection.
 
-::: documentation_hooks
+After every build the same hook writes llms.txt into the site: the site name, its description and every navigation page as a Markdown link to its built route. It is generated from the configuration, so it cannot drift from the site.
 
+::: documentation_hooks
 
 ## Capability inventory
 
@@ -143,7 +164,7 @@ Generate to an exclusive new caller-chosen output:
 
 Generation first validates the actual selected metadata inputs. It creates exactly the repository identity, lifecycle state, empty capabilities/claims/qualified schema arrays and raw descriptor digest. It needs neither a previous inventory nor a complete required tree. A planned schema name does not become qualified. The output has no self-digest, and its attribution sidecar is authored separately. Publication uses a same-directory temporary regular file and an exclusive hard link; existing files, directories and links are preserved. This is atomic exclusive creation, without a durability or concurrent-source-snapshot guarantee.
 
-Verification independently checks the received inventory against actual metadata and source-selected policy. It checks all 74 required paths, actual file kinds, a bounded public source cohort, forbidden actual state, links, unexpected/generated material, source-size limits and actual native Git root/branch/remotes/index/private-ignore behaviour. Exact source-selected ignore, file-attribute and update configuration complements the finite native probes; a filename-specific private exception cannot select a weaker policy. The published repository accepts main, including an unborn main, or a detached HEAD as in a hosted pull-request checkout; any other named branch is refused. It accepts no remote, or exactly one remote named origin at its canonical public remote, https://github.com/anulum/vendor-claim-recomputer, with or without the .git suffix; any other remote, URL or second remote is refused. Cache contents and ignored private documentation are outside the source cohort, after their enclosing paths are checked for links. Git must be available at /usr/bin/git on the selected Linux tooling platform. This does not qualify Git's build, history, remote transport or hosted settings.
+Verification independently checks the received inventory against actual metadata and source-selected policy. It checks all 74 required paths, actual file kinds, a bounded public source cohort, forbidden actual state, links, unexpected/generated material, source-size limits and actual native Git root/branch/remotes/index/private-ignore behaviour. Exact source-selected ignore, file-attribute and update configuration complements the finite native probes; a filename-specific private exception cannot select a weaker policy. The published repository accepts main, including an unborn main, or a detached HEAD as in a hosted pull-request checkout; any other named branch is refused. It accepts no remote, or exactly one remote named origin at its canonical public remote, <https://github.com/anulum/vendor-claim-recomputer>, with or without the .git suffix; any other remote, URL or second remote is refused. Cache contents and ignored private documentation are outside the source cohort, after their enclosing paths are checked for links. Git must be available at /usr/bin/git on the selected Linux tooling platform. This does not qualify Git's build, history, remote transport or hosted settings.
 
 Each source is limited to four MiB and the inspected tree to 512 entries. Git queries have finite direct-child deadlines and a one-MiB completed-output limit. Source identity, attribution, rendered documentation, dependency alignment and domain acceptance remain separate checks. Generated diagnostics use the documented 4>3>2>0 meanings, with distinct generation and verification scopes.
 
@@ -212,8 +233,8 @@ a module.
 
 ## Workflow policy API
 
-Six of the seven workflows are read-only. The policy holds each of them to read-only token authority, the selected
-tooling environment and an approved operation sequence.
+Seven of the eight workflows are read-only. The policy holds each of them to read-only token authority, the selected
+tooling environment and an approved operation sequence. The dependency review is the one read-only workflow that runs only on pull requests: it compares the dependency graph of the pull request with its base, fails on a known vulnerability of any severity and posts no comment.
 
 The Scorecard workflow is the single exception. Publishing a result to the OpenSSF Scorecard service, which the
 Scorecard badge reads, needs a GitHub identity token. The service accepts a publishing workflow only without

@@ -17,6 +17,8 @@ theme:
   name: material
   logo: assets/anulum_logo.png
   favicon: assets/anulum_logo.png
+extra_css:
+  - assets/stylesheets/accessibility.css
 hooks:
   - tools/documentation_hooks.py
 nav:

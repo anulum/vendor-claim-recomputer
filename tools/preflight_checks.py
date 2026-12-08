@@ -93,7 +93,11 @@ CHECKS = (
     Check("mypy", (".venv/bin/mypy", "--strict", "tools", "tests"), 120),
     Check("reuse", (".venv/bin/reuse", "--no-multiprocessing", "lint"), 60),
     Check("documentation", ("/usr/bin/make", "docs"), 120),
+    Check("links", ("/usr/bin/make", "links"), 120),
+    Check("accessibility", ("/usr/bin/make", "accessibility"), 300),
+    Check("style", ("/usr/bin/make", "style"), 120),
     Check("bandit", (".venv/bin/bandit", "-r", "tools", "-q"), 60),
+    Check("semgrep", ("/usr/bin/make", "semgrep"), 600),
     Check(
         "gitleaks",
         (

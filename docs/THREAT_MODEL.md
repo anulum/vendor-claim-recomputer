@@ -23,11 +23,13 @@ Foundation qualification is in progress.
 ## Future domain inputs
 
 **Supplied data, with no authority.** The following inputs are treated strictly as supplied data:
+
 - published claims and documents;
 - raw data releases;
 - recompute protocols.
 
 They grant no authority to:
+
 - recompute without source rights;
 - substitute a workload or denominator;
 - rewrite the original claim.

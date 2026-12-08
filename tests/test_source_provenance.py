@@ -241,6 +241,19 @@ def test_unknown_public_format_refuses_but_real_private_and_cache_paths_are_outs
     assert {"path": "unexpected.bin", "code": "source_format_not_selected"} in _api(candidate, 2)
 
 
+def test_stylesheet_header_is_a_block_comment(candidate: Path) -> None:
+    """Admit the native header inside a CSS block comment and refuse a stylesheet without it."""
+    path = candidate / "docs/assets/stylesheets/accessibility.css"
+    original = path.read_text(encoding="utf-8")
+    assert _api(candidate, 0) == []
+    path.unlink()
+    path.write_text(original.split("*/\n", 1)[1], encoding="utf-8")
+    assert {
+        "path": "docs/assets/stylesheets/accessibility.css",
+        "code": "native_header_invalid",
+    } in _api(candidate, 2)
+
+
 @pytest.mark.parametrize("name", ["additional.json", "ADDITIONAL.JSON", "Additional.JsOn"])
 def test_actual_case_preserving_exact_sidecar_is_required(candidate: Path, name: str) -> None:
     """Accept mixed-case JSON only with its exact adjacent, enrolled, regular sidecar."""

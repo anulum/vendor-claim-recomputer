@@ -4,6 +4,36 @@
   "scope": "workflow-source-selection",
   "source_actions": [
     {
+      "repo": "actions/dependency-review-action",
+      "selected_tag": "v5.0.1",
+      "commit": "bbc44d14a204704ccc493733616cd1e93a0321ec",
+      "action_path": "action.yml",
+      "action_sha256": "582ebeb27ae108f3d8786b5f7b29ddebc5bee3a5446e7ef2b94a3ac984cf587b",
+      "licence": {
+        "path": "LICENSE",
+        "spdx_id": "MIT",
+        "sha256": "399ebcd5cf53d2ba8f32e8d7c7aa77a64b959734f662c533f30b0e75d76012a1",
+        "bytes": 1095
+      },
+      "source_url": "https://github.com/actions/dependency-review-action/tree/bbc44d14a204704ccc493733616cd1e93a0321ec",
+      "action_bytes": 4683
+    },
+    {
+      "repo": "step-security/harden-runner",
+      "selected_tag": "v2.24.0",
+      "commit": "a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+      "action_path": "action.yml",
+      "action_sha256": "cb34e89731ca610095cc85754e61531a7117e1c6cb783291bcec0c8848e6ac61",
+      "licence": {
+        "path": "LICENSE",
+        "spdx_id": "Apache-2.0",
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "bytes": 11357
+      },
+      "source_url": "https://github.com/step-security/harden-runner/tree/a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+      "action_bytes": 4051
+    },
+    {
       "repo": "actions/checkout",
       "selected_tag": "v7.0.1",
       "commit": "3d3c42e5aac5ba805825da76410c181273ba90b1",

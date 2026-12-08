@@ -15,7 +15,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from workflow_rules import CI_JOBS, WorkflowReport, check_ci_jobs, check_job_policy
+from workflow_rules import (
+    CI_JOBS,
+    HARDEN_STEP,
+    WorkflowReport,
+    check_ci_jobs,
+    check_job_policy,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -115,7 +121,7 @@ def test_actual_step_admission_refuses_conditional_ambiguous_and_unselected_oper
     job = _job("docs.yml")
     steps = job["steps"]
     assert isinstance(steps, list)
-    step = steps[0]
+    step = steps[1]
     assert isinstance(step, dict)
     step[field] = value
     assert code in {x.code for x in check_job_policy(".github/workflows/docs.yml", job)}
@@ -141,7 +147,7 @@ def test_uv_tool_cache_and_interpreter_selection_cannot_drift(key: str, value: o
     job = _job("security-audit.yml")
     steps = job["steps"]
     assert isinstance(steps, list)
-    settings = steps[2]["with"]
+    settings = steps[3]["with"]
     settings[key] = value
     assert "action_or_inputs_not_selected" in {
         x.code for x in check_job_policy(".github/workflows/security-audit.yml", job)
@@ -167,7 +173,7 @@ def test_required_commands_actions_order_and_environments_are_not_replaceable() 
     job = _job("docs.yml")
     steps = job["steps"]
     assert isinstance(steps, list)
-    steps[0]["with"]["persist-credentials"] = True
+    steps[1]["with"]["persist-credentials"] = True
     assert "action_or_inputs_not_selected" in {
         x.code for x in check_job_policy(".github/workflows/docs.yml", job)
     }
@@ -262,7 +268,7 @@ def test_publication_inputs_are_exact(key: str, value: object) -> None:
     job = _publication()
     steps = job["steps"]
     assert isinstance(steps, list)
-    steps[1]["with"][key] = value
+    steps[2]["with"][key] = value
     assert "publication_steps_not_selected" in _publication_codes(job)
 
 
@@ -279,7 +285,7 @@ def test_publication_job_cannot_gain_or_lose_a_step() -> None:
         }
     )
     assert "publication_steps_not_selected" in _publication_codes(job)
-    del steps[1:]
+    del steps[2:]
     assert "publication_steps_not_selected" in _publication_codes(job)
 
 
@@ -290,7 +296,7 @@ def test_publication_action_and_identity_token_are_refused_in_read_only_jobs() -
     job = _job("docs.yml")
     steps = job["steps"]
     assert isinstance(steps, list)
-    steps.append(copy.deepcopy(publication_steps[1]))
+    steps.append(copy.deepcopy(publication_steps[2]))
     codes = {x.code for x in check_job_policy(".github/workflows/docs.yml", job)}
     assert "action_or_inputs_not_selected" in codes
     job = _job("docs.yml")
@@ -318,8 +324,8 @@ def test_source_build_constraints_cannot_be_omitted_or_replaced(replacement: str
     job = _job("security-audit.yml")
     steps = job["steps"]
     assert isinstance(steps, list)
-    command = steps[3]["run"]
-    steps[3]["run"] = command.replace("--build-constraints requirements-dev.txt ", replacement)
+    command = steps[4]["run"]
+    steps[4]["run"] = command.replace("--build-constraints requirements-dev.txt ", replacement)
     assert "operation_sequence_not_selected" in {
         x.code for x in check_job_policy(".github/workflows/security-audit.yml", job)
     }
@@ -373,14 +379,14 @@ def test_sharded_job_field_mutations_are_refused(job_id: str, field: str, value:
 @pytest.mark.parametrize(
     ("job_id", "index", "key", "value"),
     [
-        ("plan", 4, "key", "shard-timings-coverage"),
-        ("plan", 6, "if-no-files-found", "warn"),
-        ("validation", 7, "include-hidden-files", False),
-        ("shard", 6, "digest-mismatch", "ignore"),
-        ("shard", 8, "retention-days", 90),
-        ("combine", 6, "pattern", "shard-report-*"),
-        ("combine", 6, "pattern", "shard-report-" + "$" + "{{ github.run_attempt }}-*"),
-        ("record", 7, "key", "shard-timings-coverage"),
+        ("plan", 5, "key", "shard-timings-coverage"),
+        ("plan", 7, "if-no-files-found", "warn"),
+        ("validation", 8, "include-hidden-files", False),
+        ("shard", 7, "digest-mismatch", "ignore"),
+        ("shard", 9, "retention-days", 90),
+        ("combine", 7, "pattern", "shard-report-*"),
+        ("combine", 7, "pattern", "shard-report-" + "$" + "{{ github.run_attempt }}-*"),
+        ("record", 8, "key", "shard-timings-coverage"),
     ],
 )
 def test_sharded_action_input_mutations_are_refused(
@@ -394,12 +400,55 @@ def test_sharded_action_input_mutations_are_refused(
     assert _ci_codes(jobs) == {job_id + "_job_contract_changed"}
 
 
+def test_every_job_of_every_workflow_starts_by_hardening_the_runner() -> None:
+    """Hold every job, including the publication and aggregate jobs, to the hardening first step."""
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        document = yaml.safe_load(path.read_text())
+        for job in document["jobs"].values():
+            assert job["steps"][0] == HARDEN_STEP, path.name
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [{"egress-policy": "none"}, {}, {"egress-policy": "audit", "disable-sudo": "true"}],
+)
+def test_hardening_inputs_cannot_drift(inputs: dict[str, object]) -> None:
+    """Refuse a hardening step whose egress policy is changed, missing or extended."""
+    job = _job("docs.yml")
+    steps = job["steps"]
+    assert isinstance(steps, list)
+    steps[0]["with"] = inputs
+    assert "action_or_inputs_not_selected" in {
+        x.code for x in check_job_policy(".github/workflows/docs.yml", job)
+    }
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        {"fail-on-severity": "critical", "comment-summary-in-pr": "never"},
+        {"fail-on-severity": "low"},
+        {"fail-on-severity": "low", "comment-summary-in-pr": "always"},
+    ],
+)
+def test_dependency_review_inputs_cannot_drift(inputs: dict[str, object]) -> None:
+    """Refuse a review that tolerates more severity, posts comments or changes its inputs."""
+    job = _job("dependency-review.yml")
+    steps = job["steps"]
+    assert isinstance(steps, list)
+    assert check_job_policy(".github/workflows/dependency-review.yml", job) == []
+    steps[2]["with"] = inputs
+    assert "action_or_inputs_not_selected" in {
+        x.code for x in check_job_policy(".github/workflows/dependency-review.yml", job)
+    }
+
+
 def test_sharded_commands_and_the_aggregate_are_exact() -> None:
     """Refuse another shard command, its environment and an aggregate that accepts less."""
     jobs = _ci_jobs()
     shard = jobs["shard"]
     gate = jobs["gate"]
     assert isinstance(shard, dict) and isinstance(gate, dict)
-    shard["steps"][7]["env"]["SHARD"] = "0"
-    gate["steps"][0]["run"] = 'test "$COMBINE_RESULT" = success'
+    shard["steps"][8]["env"]["SHARD"] = "0"
+    gate["steps"][1]["run"] = 'test "$COMBINE_RESULT" = success'
     assert _ci_codes(jobs) == {"shard_job_contract_changed", "gate_job_contract_changed"}

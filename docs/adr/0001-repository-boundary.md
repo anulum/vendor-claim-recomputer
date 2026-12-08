@@ -17,6 +17,7 @@ Published hardware metrics are compared without a way to check them. A tool that
 ## Decision
 
 **What Vendor Claim Recomputer owns:**
+
 - claim;
 - recompute protocol;
 - data release;
@@ -39,6 +40,7 @@ Published hardware metrics are compared without a way to check them. A tool that
 **What it cannot qualify:** unimplemented schemas, checks or records.
 
 **Architectural consequences:**
+
 - Every verdict names its protocol version.
 - The original claim is stored unchanged beside the verdict.
 - A dependency between the group's repositories is a pinned local release (a wheel and its digest), never a sibling path or an editable install, and it points one way only.

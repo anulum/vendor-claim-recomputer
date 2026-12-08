@@ -73,10 +73,12 @@ SELECTED_ORIGINALS = {
     "docs/assets/brand/anulum_aaa.svg": "350b0de8ade43bc49fcc36a3970f9fc6bbcc0e4f263f379d660f88e31cb30115",
     "docs/assets/brand/anulum_aaa_transparent.png": "ff8aed2b25fc66a5f8092df7d7580a9e298c82d0f65716b81c852a1eed3a4e5e",
     "docs/assets/fortis_studio_logo.jpg": "844c5d764c8ad0a030e8f7b83c7e878bb4ebec42ea6e40223f65f344769568c0",
-    "docs/assets/vendor_claim_recomputer_header.png": "98817b5e38c9e807bad6ee5eedc0c420dd2373bb9b4d960cb307a7b17b086710",
+    "docs/assets/vendor_claim_recomputer_header.png": "2cf97e77c642b9cca352ec542463dc0bcb29a50e09c4763a741c9f0f09f718b9",
     "docs/assets/protoscience_logo.png": "2d6a47a48250952212f9502d1f74801f3911547650b0091826b9ae24b97b5550",
 }
-COMMENT_SUFFIXES = frozenset({".py", ".md", ".yml", ".yaml", ".toml", ".cff", ".in", ".txt"})
+COMMENT_SUFFIXES = frozenset(
+    {".py", ".md", ".yml", ".yaml", ".toml", ".cff", ".in", ".txt", ".ini", ".css"}
+)
 COMMENT_NAMES = frozenset(
     {".editorconfig", ".gitattributes", ".gitignore", "Makefile", "CODEOWNERS"}
 )
@@ -179,10 +181,11 @@ def _read(root: Path, name: str) -> bytes | SourceIssue:
     return data
 
 
-def _header_valid(text: str, markdown: bool, sidecar: bool) -> bool:
+def _header_valid(text: str, markdown: bool, sidecar: bool, *, css: bool = False) -> bool:
     lines = text.splitlines()
-    if markdown:
-        if not lines or lines[0] != "<!--" or len(lines) < 9 or lines[8] != "-->":
+    if markdown or css:
+        opening, closing = ("/*", "*/") if css else ("<!--", "-->")
+        if not lines or lines[0] != opening or len(lines) < 9 or lines[8] != closing:
             return False
         fields = lines[1:8]
     elif sidecar:
@@ -237,7 +240,9 @@ def _json_document(data: bytes) -> object:
 
 def _text_issues(name: str, text: str, *, sidecar: bool) -> list[SourceIssue]:
     reasons: list[SourceIssue] = []
-    if not _header_valid(text, name.lower().endswith(".md"), sidecar):
+    if not _header_valid(
+        text, name.lower().endswith(".md"), sidecar, css=name.lower().endswith(".css")
+    ):
         reasons.append(SourceIssue(name, "native_header_invalid"))
     declarations = re.findall(
         r"(?m)^\s*(?:#\s*)?" + re.escape(LICENCE_TAG) + r":\s*(.+?)\s*$", text
