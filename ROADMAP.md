@@ -37,6 +37,6 @@ VENDOR-CLAIM-RECOMPUTER — repository foundation
 **Requires its own evidence and explicit approval:**
 
 - any live or hardware campaign;
-- public activation and release.
+- a package release.
 
 No availability date is promised. No performance or productivity gain is promised either.

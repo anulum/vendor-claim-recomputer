@@ -175,6 +175,50 @@ def _link_issues(
     return reasons
 
 
+RELEASE_HEADING = re.compile(r"(?m)^## \[(?P<name>[^\]]+)\](?P<rest>.*)$")
+RELEASE_NAME = re.compile(r"\d+\.\d+\.\d+")
+RELEASE_DATE = re.compile(r" - \d{4}-\d{2}-\d{2}")
+
+
+def _changelog_issues(root: Path, text: str) -> list[DocumentationIssue]:
+    """Return the changelog's release-heading issues, checked against the citation metadata.
+
+    Parameters
+    ----------
+    root : pathlib.Path
+        Repository root. Its CITATION.cff has already been admitted against its pinned digest by the
+        configuration check, which runs before any document is inspected.
+    text : str
+        Decoded CHANGELOG.md.
+
+    Returns
+    -------
+    list of DocumentationIssue
+        ``release_not_selected`` unless a bare ``[Unreleased]`` heading comes first;
+        ``release_heading_malformed`` unless every other heading reads ``[X.Y.Z] - YYYY-MM-DD``;
+        ``release_not_cited`` unless the newest release equals the citation's version and date;
+        otherwise empty.
+
+    """
+    headings = [(match["name"], match["rest"]) for match in RELEASE_HEADING.finditer(text)]
+    if not headings or headings[0] != ("Unreleased", ""):
+        return [DocumentationIssue("CHANGELOG.md", "release_not_selected")]
+    released = headings[1:]
+    if any(
+        not RELEASE_NAME.fullmatch(name) or not RELEASE_DATE.fullmatch(rest)
+        for name, rest in released
+    ):
+        return [DocumentationIssue("CHANGELOG.md", "release_heading_malformed")]
+    citation = (root / "CITATION.cff").read_text(encoding="utf-8")
+    version = re.search(r'(?m)^version: "([^"]+)"$', citation)
+    released_on = re.search(r'(?m)^date-released: "([^"]+)"$', citation)
+    newest = (released[0][0], released[0][1].removeprefix(" - ")) if released else None
+    cited = (version[1], released_on[1]) if version and released_on else None
+    if newest != cited:
+        return [DocumentationIssue("CHANGELOG.md", "release_not_cited")]
+    return []
+
+
 def validate_documentation(root: Path) -> DocumentationReport:
     """Inspect source pages, publication metadata and actual rendered HTML.
 
@@ -239,10 +283,8 @@ def validate_documentation(root: Path) -> DocumentationReport:
             reasons.append(DocumentationIssue(name, "private_or_provenance_text_visible"))
         if UNSUPPORTED_CLAIM.search(doc.visible_text):
             reasons.append(DocumentationIssue(name, "unsupported_publication_claim"))
-        if name == "CHANGELOG.md" and (
-            "## [Unreleased]" not in text or re.search(r"(?m)^##\s+\[(?!Unreleased\])", text)
-        ):
-            reasons.append(DocumentationIssue(name, "release_not_selected"))
+        if name == "CHANGELOG.md":
+            reasons.extend(_changelog_issues(root, text))
     for name in rendered:
         relative = Path(name).relative_to(".tool-cache/site")
         if any(part in PRIVATE_PARTS for part in relative.parts):

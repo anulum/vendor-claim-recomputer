@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -354,17 +355,35 @@ def test_other_shields_images_stay_refused(candidate: Path, image: str) -> None:
     assert "unsupported_publication_claim" in _codes(candidate)[1]
 
 
-@pytest.mark.parametrize("change", ["missing_unreleased", "fake_release"])
-def test_changelog_does_not_invent_a_release(candidate: Path, change: str) -> None:
-    """Keep initial changelog semantics aligned with the actual unreleased repository."""
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ("missing_unreleased", "release_not_selected"),
+        ("dated_unreleased", "release_not_selected"),
+        ("release_above_unreleased", "release_not_selected"),
+        ("malformed_release", "release_heading_malformed"),
+        ("other_version", "release_not_cited"),
+        ("other_date", "release_not_cited"),
+    ],
+)
+def test_changelog_releases_follow_the_citation(candidate: Path, change: str, code: str) -> None:
+    """Keep a bare [Unreleased] first, well-formed releases and the newest release equal to the citation."""
     path = candidate / "CHANGELOG.md"
     text = path.read_text()
     if change == "missing_unreleased":
         text = text.replace("## [Unreleased]", "## Changes")
-    else:
+    elif change == "dated_unreleased":
+        text = text.replace("## [Unreleased]\n", "## [Unreleased] - 2026-12-02\n")
+    elif change == "release_above_unreleased":
+        text = text.replace("## [Unreleased]", "## [9.9.9] - 2026-12-09\n\n## [Unreleased]")
+    elif change == "malformed_release":
         text += "\n## [0.0.1]\n"
+    elif change == "other_version":
+        text = re.sub(r"(?m)^## \[\d+\.\d+\.\d+\]", "## [9.9.9]", text, count=1)
+    else:
+        text = re.sub(r"(?m)^(## \[\d+\.\d+\.\d+\]) - .*$", r"\1 - 1999-01-01", text, count=1)
     path.write_text(text)
-    assert "release_not_selected" in _codes(candidate)[1]
+    assert code in _codes(candidate)[1]
 
 
 def test_required_initial_nonclaim_cannot_silently_disappear(candidate: Path) -> None:
