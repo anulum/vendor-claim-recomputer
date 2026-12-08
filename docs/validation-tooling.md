@@ -94,7 +94,7 @@ The make accessibility target serves the built site on loopback and runs axe-cor
 
 ## Commit subject
 
-The commit-msg hook conventional-subject runs tools/check_commit_subject.py on the message Git is about to record. The first line must start with a Conventional Commits type (build, chore, ci, docs, feat, fix, perf, refactor, revert, security, style or test), an optional scope and an optional breaking-change mark, then a colon and a space. The pattern is in .pre-commit-config.yaml. The check runs beside the repository's trailer gate, reports a fixed reason and never echoes the message.
+The commit-msg hook conventional-subject runs tools/check_commit_subject.py on the message Git is about to record. The first line must start with a Conventional Commits type (build, chore, ci, docs, feat, fix, perf, refactor, revert, security, style or test), an optional scope and an optional breaking-change mark, then a colon and a space. The pattern is in .pre-commit-config.yaml. A plain pre-commit install installs this hook with the others, because default_install_hook_types lists pre-commit and commit-msg. Where another commit-msg hook, such as the trailer gate, is already installed, pre-commit keeps it and runs it first, so both checks run on every commit. The check reports a fixed reason and never echoes the message.
 
 ::: check_commit_subject
 

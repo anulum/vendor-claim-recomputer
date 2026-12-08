@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -131,3 +133,74 @@ def test_public_cli_and_report_streams(tmp_path: Path) -> None:
     closed = io.StringIO()
     closed.close()
     assert main(["--pattern", _pattern(), str(message)], stdout=closed) == 3
+
+
+def test_plain_install_runs_the_hook_beside_an_existing_commit_msg_hook(tmp_path: Path) -> None:
+    """A plain pre-commit install keeps an existing commit-msg hook and runs both on every commit."""
+    config = yaml.safe_load((SOURCE / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+    assert config["default_install_hook_types"] == ["pre-commit", "commit-msg"]
+    hook = next(
+        h for repo in config["repos"] for h in repo["hooks"] if h["id"] == "conventional-subject"
+    )
+    repository = tmp_path / "repository"
+    (repository / "tools").mkdir(parents=True)
+    (repository / ".venv/bin").mkdir(parents=True)
+    (repository / ".venv/bin/python").symlink_to(sys.executable)
+    shutil.copy2(
+        SOURCE / "tools/check_commit_subject.py", repository / "tools/check_commit_subject.py"
+    )
+    local = {
+        "default_install_hook_types": config["default_install_hook_types"],
+        "repos": [{"repo": "local", "hooks": [hook]}],
+    }
+    (repository / ".pre-commit-config.yaml").write_text(yaml.safe_dump(local), encoding="utf-8")
+    env = {
+        **os.environ,
+        "PRE_COMMIT_HOME": str(tmp_path / "pre-commit-home"),
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_NOSYSTEM": "1",
+    }
+
+    def git(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["git", "-C", str(repository), *args],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+            env=env,
+        )
+
+    assert git("init", "-q", "-b", "main").returncode == 0
+    for key, value in (
+        ("user.name", "Hook Test"),
+        ("user.email", "hook-test@example.invalid"),
+        ("commit.gpgsign", "false"),
+    ):
+        assert git("config", key, value).returncode == 0
+    existing = repository / ".git/hooks/commit-msg"
+    existing.write_text(
+        '#!/bin/sh\necho ran >> "$(git rev-parse --git-dir)/existing-hook-runs"\n', encoding="utf-8"
+    )
+    existing.chmod(0o755)
+    installed = subprocess.run(
+        [sys.executable, "-m", "pre_commit", "install"],
+        cwd=repository,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+        env=env,
+    )
+    assert installed.returncode == 0, installed.stderr
+    assert "commit-msg" in installed.stdout
+    assert git("add", "-A").returncode == 0
+    accepted = git("commit", "-q", "-m", "docs: record the plain install")
+    assert accepted.returncode == 0, accepted.stdout + accepted.stderr
+    refused = git("commit", "-q", "--allow-empty", "-m", "Record the plain install")
+    assert refused.returncode != 0
+    assert "Conventional commit subject" in refused.stdout + refused.stderr
+    assert (repository / ".git/existing-hook-runs").read_text(encoding="utf-8").splitlines() == [
+        "ran",
+        "ran",
+    ]
