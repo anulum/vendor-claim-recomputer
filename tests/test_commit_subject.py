@@ -139,6 +139,7 @@ def test_plain_install_runs_the_hook_beside_an_existing_commit_msg_hook(tmp_path
     """A plain pre-commit install keeps an existing commit-msg hook and runs both on every commit."""
     config = yaml.safe_load((SOURCE / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
     assert config["default_install_hook_types"] == ["pre-commit", "commit-msg"]
+    assert config["default_stages"] == ["pre-commit"]
     hook = next(
         h for repo in config["repos"] for h in repo["hooks"] if h["id"] == "conventional-subject"
     )
@@ -149,9 +150,18 @@ def test_plain_install_runs_the_hook_beside_an_existing_commit_msg_hook(tmp_path
     shutil.copy2(
         SOURCE / "tools/check_commit_subject.py", repository / "tools/check_commit_subject.py"
     )
+    stage_probe = {
+        "id": "stage-probe",
+        "name": "Stage probe",
+        "language": "system",
+        "always_run": True,
+        "pass_filenames": False,
+        "entry": "sh -c 'echo ran >> \"$(git rev-parse --git-dir)/stage-probe-runs\"'",
+    }
     local = {
         "default_install_hook_types": config["default_install_hook_types"],
-        "repos": [{"repo": "local", "hooks": [hook]}],
+        "default_stages": config["default_stages"],
+        "repos": [{"repo": "local", "hooks": [hook, stage_probe]}],
     }
     (repository / ".pre-commit-config.yaml").write_text(yaml.safe_dump(local), encoding="utf-8")
     env = {
@@ -201,6 +211,11 @@ def test_plain_install_runs_the_hook_beside_an_existing_commit_msg_hook(tmp_path
     assert refused.returncode != 0
     assert "Conventional commit subject" in refused.stdout + refused.stderr
     assert (repository / ".git/existing-hook-runs").read_text(encoding="utf-8").splitlines() == [
+        "ran",
+        "ran",
+    ]
+    # A hook without stages runs once per commit, at the pre-commit stage, not again at commit-msg.
+    assert (repository / ".git/stage-probe-runs").read_text(encoding="utf-8").splitlines() == [
         "ran",
         "ran",
     ]
