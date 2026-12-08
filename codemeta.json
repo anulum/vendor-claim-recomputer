@@ -17,6 +17,7 @@
   "datePublished": "2026-12-08",
   "description": "Architecture-only repository validation tooling and design for an independent tool that recomputes published quantum hardware performance claims from released raw data under pinned protocols and seals a verdict per claim. No protocol or record schema is released.",
   "developmentStatus": "https://www.repostatus.org/#concept",
+  "identifier": "https://doi.org/10.5281/zenodo.24981684",
   "issueTracker": "https://github.com/anulum/vendor-claim-recomputer/issues",
   "keywords": [
     "quantum hardware",

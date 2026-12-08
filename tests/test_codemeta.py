@@ -30,6 +30,7 @@ def test_codemeta_restates_the_citation_and_archive_metadata() -> None:
     assert citation["license"] == zenodo["license"] == "AGPL-3.0-or-later"
     assert codemeta["version"] == citation["version"]
     assert codemeta["datePublished"] == citation["date-released"]
+    assert codemeta["identifier"] == "https://doi.org/" + citation["doi"]
     assert codemeta["codeRepository"] == "https://github.com/anulum/vendor-claim-recomputer"
     author = codemeta["author"][0]
     assert author["id"] == citation["authors"][0]["orcid"]

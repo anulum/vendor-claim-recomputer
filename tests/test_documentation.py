@@ -356,6 +356,22 @@ def test_other_shields_images_stay_refused(candidate: Path, image: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "citation",
+    [
+        "10.5281/zenodo.1",
+        "https://doi.org/10.1000/182",
+        "https://doi.org/10.5281/zenodo.249816840",
+        "10.5281/zenodo.249816841",
+    ],
+)
+def test_only_the_archive_concept_doi_may_be_cited(candidate: Path, citation: str) -> None:
+    """Refuse every DOI other than the concept DOI of the repository's own Zenodo archive."""
+    path = candidate / "README.md"
+    path.write_text(path.read_text() + "\n\nArchive: " + citation + "\n")
+    assert "unsupported_publication_claim" in _codes(candidate)[1]
+
+
+@pytest.mark.parametrize(
     ("change", "code"),
     [
         ("missing_unreleased", "release_not_selected"),

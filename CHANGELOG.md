@@ -12,6 +12,14 @@ VENDOR-CLAIM-RECOMPUTER — repository foundation
 
 ## [Unreleased]
 
+### Added
+
+- The README carries the Zenodo DOI badge of the release archive's concept record and one sentence on the archive; CITATION.cff and codemeta.json state the concept DOI, and the documentation check accepts that one DOI and refuses every other.
+
+### Changed
+
+- The Markdown lint compares repeated headings only among siblings, so each release in the changelog carries its own Added, Changed and Fixed headings.
+
 <!-- towncrier release notes start -->
 
 ## [0.1.0] - 2026-12-08

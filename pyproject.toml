@@ -38,6 +38,7 @@ extend-exclude = ["*.png", "*.jpg", "*.svg", "LICENSE", "LICENSES/"]
 plugins.md013.enabled = false
 plugins.md041.enabled = false
 plugins.md033.allowed_elements = "!--,a,br,em,img,p,strong,sub,sup"
+plugins.md024.siblings_only = true
 
 [tool.tomlsort]
 no_sort_tables = true
