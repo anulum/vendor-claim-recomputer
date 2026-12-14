@@ -18,6 +18,10 @@ VENDOR-CLAIM-RECOMPUTER — repository foundation
 
 ### Changed
 
+- Development tools move to ruff 0.17.7, playwright 1.66.0, types-Markdown 3.11.4.20261206, types-PyYAML
+  6.0.12.20261206 and uv 0.13.14, in the direct pins, the hash lock and the dependency receipt. CI selects uv
+  0.13.14 by its release digest, the development container starts from the image of that release, and CodeQL
+  runs `github/codeql-action` v4.39.6 by commit. The workflow receipt records each selection.
 - The Markdown lint compares repeated headings only among siblings, so each release in the changelog carries its own Added, Changed and Fixed headings.
 
 <!-- towncrier release notes start -->

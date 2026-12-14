@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-PROVENANCE_SHA256 = "f25db5d2a51317df8177a1ecc76a646966cd2d69ee6b56baabec06799a8a9558"
+PROVENANCE_SHA256 = "621be918042fa7176bd09e6d833e4ef0585ff100de433ec6d665359e2fb29137"
 ROLES = {
     "ci.yml": "correctness",
     "pre-commit.yml": "hook-parity",
@@ -37,8 +37,8 @@ DEPENDENCY_REVIEW_INPUTS: dict[str, object] = {
     "comment-summary-in-pr": "never",
 }
 SETUP_UV = "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"
-CODEQL_INIT = "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934"
-CODEQL_ANALYZE = "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934"
+CODEQL_INIT = "github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3"
+CODEQL_ANALYZE = "github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3"
 PUBLICATION_ACTION = "ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5"
 PUBLICATION_SCOPE = "$" + "{{ github.event.repository.private == false }}"
 PUBLICATION_TRIGGERS: dict[str, object] = {
@@ -63,7 +63,7 @@ PUBLICATION_STEPS: list[dict[str, object]] = [
         },
     },
 ]
-UV_CHECKSUM = "0bc2e0afabc7791518b20545e54bc5dec8c401b4063ce4b5060133a73210f8ee"
+UV_CHECKSUM = "7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595"
 MAX_BYTES = 262_144
 
 
@@ -88,8 +88,8 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
             "run",
             "mkdir -p .tool-cache/codeql\ncurl --fail --location --proto '=https' --tlsv1.2 --max-time 300 --output .tool-cache/codeql/bundle.tar.gz https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.6/codeql-bundle-linux64.tar.gz\nsha256sum --check --strict <<'CHECKSUM'\n89824352b54c92eaff54dfcd27cfada6cb579a4c09d6668eba01a32d5a63745d  .tool-cache/codeql/bundle.tar.gz\nCHECKSUM\ntest \"$(wc -c < .tool-cache/codeql/bundle.tar.gz)\" -eq 696152722",
         ),
-        ("uses", "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934"),
-        ("uses", "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934"),
+        ("uses", "github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3"),
+        ("uses", "github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3"),
     ],
     "docs.yml": [
         *BASE_OPERATIONS,
@@ -114,7 +114,7 @@ UPLOAD_ARTIFACT = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646
 DOWNLOAD_ARTIFACT = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333"
 SHARD_COUNT = 4
 SETUP_UV_INPUTS: dict[str, object] = {
-    "version": "0.13.12",
+    "version": "0.13.14",
     "checksum": UV_CHECKSUM,
     "python-version": "3.13.16",
     "python-arch": "x86_64",
