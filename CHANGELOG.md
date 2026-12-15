@@ -18,6 +18,13 @@ VENDOR-CLAIM-RECOMPUTER — repository foundation
 
 ### Changed
 
+- Combining the CI test shards now requires complete evidence for every case. Each shard records the options
+  that could narrow its run, every collected case and its exit status. The combine and record jobs refuse a shard
+  that did not finish cleanly or ran with a deselection, keyword, marker, last-failed, failed-first or
+  maximum-failure option, and any collected case without exactly one passed setup, call and teardown in that
+  order, as well as a phase of a case that was not collected. The checks report must state pass, check_passed and
+  exit code zero for every check, and only the tests may be deferred to the shards. Previously a missing case, a
+  missing teardown, swapped phases or a check that contradicted itself could still combine to 100 % coverage.
 - Development tools move to ruff 0.17.7, playwright 1.66.0, types-Markdown 3.11.4.20261206, types-PyYAML
   6.0.12.20261206 and uv 0.13.14, in the direct pins, the hash lock and the dependency receipt. CI selects uv
   0.13.14 by its release digest, the development container starts from the image of that release, and CodeQL
