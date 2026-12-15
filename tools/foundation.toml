@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# VENDOR-CLAIM-RECOMPUTER — repository facts of the shared foundation tools
+
+[repository]
+name = "VENDOR-CLAIM-RECOMPUTER"
+scope = "local_scaffold"
+code_paths = ["tools", "tests"]
+
+[schedule]
+scorecard_cron = "3 5 * * 1"
+
+[pins]
+"dependency-provenance.json" = "a235843cf629f3e95a3ca1228219e78de0727a48faaf71ee8e60a3d622fab210"
+"native-tool-provenance.json" = "40ee363e0c36fdea6b31453ab82588a17fbcdc3f403503870c3a1b9486e1164c"
+"workflow-provenance.json" = "621be918042fa7176bd09e6d833e4ef0585ff100de433ec6d665359e2fb29137"
+
+[sizes]
+"native-tool-provenance.json" = 8258

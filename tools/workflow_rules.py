@@ -12,7 +12,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-PROVENANCE_SHA256 = "621be918042fa7176bd09e6d833e4ef0585ff100de433ec6d665359e2fb29137"
+from foundation_facts import FACTS
+
+PROVENANCE_SHA256 = FACTS.pin("workflow-provenance.json")
 ROLES = {
     "ci.yml": "correctness",
     "pre-commit.yml": "hook-parity",
@@ -43,7 +45,7 @@ PUBLICATION_ACTION = "ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee95
 PUBLICATION_SCOPE = "$" + "{{ github.event.repository.private == false }}"
 PUBLICATION_TRIGGERS: dict[str, object] = {
     "push": {"branches": ["main"]},
-    "schedule": [{"cron": "3 5 * * 1"}],
+    "schedule": [{"cron": FACTS.scorecard_cron}],
 }
 PUBLICATION_STEPS: list[dict[str, object]] = [
     HARDEN_STEP,
@@ -154,7 +156,7 @@ def _upload(name: str, artifact: str, path: str) -> dict[str, object]:
 
 
 _REJECTION_ENVIRONMENT = {
-    "VENDOR_CLAIM_RECOMPUTER_REJECTION_PYTHON": _expression("github.workspace")
+    FACTS.rejection_variable: _expression("github.workspace")
     + "/.tool-cache/python-rejection/bin/python"
 }
 _SETUP_STEPS: list[dict[str, object]] = [
@@ -402,7 +404,7 @@ class WorkflowReport:
         """Return the named workflow-policy report without an execution verdict."""
         return {
             "gate": "workflow_policy",
-            "scope": "local_scaffold",
+            "scope": FACTS.scope,
             "status": {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}[self.exit_code],
             "reasons": [{"path": x.path, "code": x.code} for x in self.reasons],
         }
@@ -424,7 +426,7 @@ def _action_valid(action: str, inputs: object) -> bool:
             "languages": "python",
             "build-mode": "none",
             "tools": ".tool-cache/codeql/bundle.tar.gz",
-            "config": "paths:\n  - tools\n  - tests",
+            "config": "\n".join(["paths:", *(f"  - {path}" for path in FACTS.code_paths)]),
             "ram": 4096,
             "threads": 2,
         }
