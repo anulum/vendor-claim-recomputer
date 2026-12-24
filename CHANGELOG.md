@@ -18,6 +18,9 @@ VENDOR-CLAIM-RECOMPUTER — repository foundation
 
 ### Changed
 
+- The source-provenance check accepts headers and sidecar records that end in any year from 2026 to the current UTC
+  year, the same year in both copyright lines. Before, it accepted only 2026 and would have refused every file written
+  in 2027.
 - The receipt-pinning tools (workflow rules, dependency alignment, native tool bootstrap) are now one shared
   release, identical in every foundation; this repository's own data moved to `tools/foundation.toml`. Two new
   preflight checks prove that the shared files are exactly their release (`shared-tools`) and that every pinned
