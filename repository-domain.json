@@ -15,9 +15,9 @@
   "qualified_owned_schema_ids": [],
   "repository_name": "VENDOR-CLAIM-RECOMPUTER",
   "tooling_python": {
-    "actual_version": "3.13.16",
+    "actual_version": "3.13.18",
     "design_baseline": "3.13",
-    "development_lock_sha256": "ed39539dfa03cc5d0f4c17404da460c4aee5fabc51da0bc767767a74fd54fa8c",
+    "development_lock_sha256": "5faa2ad62d89108e8d552b7f91f5d7555a7e5056ea944585e496fca90ca04533",
     "supported_range": ">=3.13.16,<3.14"
   },
   "validation_profile": {

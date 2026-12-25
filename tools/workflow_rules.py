@@ -25,7 +25,7 @@ ROLES = {
     "scorecard.yml": "publication",
     "dependency-review.yml": "review",
 }
-HARDEN_RUNNER = "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab"
+HARDEN_RUNNER = "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c"
 HARDEN_INPUTS: dict[str, object] = {"egress-policy": "audit"}
 HARDEN_STEP: dict[str, object] = {
     "name": "Harden the runner and record its egress",
@@ -39,8 +39,8 @@ DEPENDENCY_REVIEW_INPUTS: dict[str, object] = {
     "comment-summary-in-pr": "never",
 }
 SETUP_UV = "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"
-CODEQL_INIT = "github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3"
-CODEQL_ANALYZE = "github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3"
+CODEQL_INIT = "github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"
+CODEQL_ANALYZE = "github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"
 PUBLICATION_ACTION = "ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5"
 PUBLICATION_SCOPE = "$" + "{{ github.event.repository.private == false }}"
 PUBLICATION_TRIGGERS: dict[str, object] = {
@@ -65,7 +65,7 @@ PUBLICATION_STEPS: list[dict[str, object]] = [
         },
     },
 ]
-UV_CHECKSUM = "7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595"
+UV_CHECKSUM = "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
 MAX_BYTES = 262_144
 
 
@@ -79,7 +79,7 @@ BASE_OPERATIONS: list[tuple[str, str]] = [
     ("uses", "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"),
     (
         "run",
-        "uv venv --python 3.13.16 .venv\nuv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt",
+        "uv venv --python 3.13.18 .venv\nuv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt",
     ),
 ]
 
@@ -88,10 +88,10 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
         *BASE_OPERATIONS,
         (
             "run",
-            "mkdir -p .tool-cache/codeql\ncurl --fail --location --proto '=https' --tlsv1.2 --max-time 300 --output .tool-cache/codeql/bundle.tar.gz https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.6/codeql-bundle-linux64.tar.gz\nsha256sum --check --strict <<'CHECKSUM'\n89824352b54c92eaff54dfcd27cfada6cb579a4c09d6668eba01a32d5a63745d  .tool-cache/codeql/bundle.tar.gz\nCHECKSUM\ntest \"$(wc -c < .tool-cache/codeql/bundle.tar.gz)\" -eq 696152722",
+            "mkdir -p .tool-cache/codeql\ncurl --fail --location --proto '=https' --tlsv1.2 --max-time 300 --output .tool-cache/codeql/bundle.tar.gz https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-linux64.tar.gz\nsha256sum --check --strict <<'CHECKSUM'\n3305b7323394d5a0e31b1804bdb6869ecb79417d14b8a7d1ae66e5fdc347ff60  .tool-cache/codeql/bundle.tar.gz\nCHECKSUM\ntest \"$(wc -c < .tool-cache/codeql/bundle.tar.gz)\" -eq 696152722",
         ),
-        ("uses", "github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3"),
-        ("uses", "github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3"),
+        ("uses", "github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"),
+        ("uses", "github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"),
     ],
     "docs.yml": [
         *BASE_OPERATIONS,
@@ -116,9 +116,9 @@ UPLOAD_ARTIFACT = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646
 DOWNLOAD_ARTIFACT = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333"
 SHARD_COUNT = 4
 SETUP_UV_INPUTS: dict[str, object] = {
-    "version": "0.13.14",
+    "version": "0.14.0",
     "checksum": UV_CHECKSUM,
-    "python-version": "3.13.16",
+    "python-version": "3.13.18",
     "python-arch": "x86_64",
     "enable-cache": True,
     "save-cache": False,
@@ -127,7 +127,7 @@ SETUP_UV_INPUTS: dict[str, object] = {
     "download-from-astral-mirror": False,
 }
 REJECTION_FIXTURE = (
-    "uv venv --python 3.12.14 .tool-cache/python-rejection\n"
+    "uv venv --python 3.12.16 .tool-cache/python-rejection\n"
     "uv pip sync --require-hashes --python .tool-cache/python-rejection/bin/python "
     "requirements-rejection.txt"
 )
@@ -364,6 +364,118 @@ CI_JOBS: dict[str, dict[str, object]] = {
 }
 
 
+# The release workflow exists only in a repository that defines a distribution. It builds the wheel
+# without any credential, twice from independent exports, checks that the tag names the version on
+# main, and hands the one verified wheel to the publishing job, the only job with an identity token,
+# which runs in the protected "pypi" environment and uploads with attestations.
+RELEASE_WORKFLOW = "publish.yml"
+PYPI_PUBLISH = "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086"
+RELEASE_TRIGGERS: dict[str, object] = {"push": {"tags": ["v*"]}}
+# The download action lists every artefact for an empty ID and accepts a list of IDs, so the
+# publishing job admits exactly one positive decimal ID before it downloads, and exactly one regular
+# wheel afterwards: no link, no directory, no second file.
+RELEASE_ID_CHECK = '[[ "$DIST_ID" =~ ^[1-9][0-9]*$ ]]'
+RELEASE_WHEEL_CHECK = "\n".join(
+    [
+        "shopt -s nullglob dotglob",
+        "files=(dist/*)",
+        "[[ ${#files[@]} == 1 ]]",
+        '[[ -f "${files[0]}" && ! -L "${files[0]}" && "${files[0]}" == *.whl ]]',
+    ]
+)
+RELEASE_DEFAULTS: dict[str, object] = {"run": {"shell": "bash"}}
+RELEASE_ENVIRONMENT: dict[str, object] = {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "UV_LINK_MODE": "hardlink",
+    "UV_CACHE_DIR": _expression("github.workspace") + "/.tool-cache/uv-cache",
+    "TMPDIR": _expression("github.workspace") + "/.tool-cache/tmp",
+    "PRE_COMMIT_HOME": _expression("github.workspace") + "/.tool-cache/pre-commit",
+}
+# The release build restores no cache: a cache another workflow saved could otherwise reach the
+# published wheel.
+RELEASE_SETUP_STEPS: list[dict[str, object]] = [
+    *_SETUP_STEPS[:3],
+    {
+        "name": "Select the verified uv release without any cache",
+        "uses": SETUP_UV,
+        "with": {
+            "version": SETUP_UV_INPUTS["version"],
+            "checksum": UV_CHECKSUM,
+            "python-version": SETUP_UV_INPUTS["python-version"],
+            "python-arch": SETUP_UV_INPUTS["python-arch"],
+            "enable-cache": False,
+            "download-from-astral-mirror": False,
+        },
+    },
+    _SETUP_STEPS[4],
+]
+RELEASE_JOBS: dict[str, dict[str, object]] = {
+    "build": {
+        "name": "Build and verify the release wheel",
+        "runs-on": "ubuntu-24.04",
+        "timeout-minutes": 20,
+        "permissions": {"contents": "read"},
+        "outputs": {"dist-id": _expression("steps.dist-upload.outputs.artifact-id")},
+        "env": _job_environment("release-build"),
+        "steps": [
+            *RELEASE_SETUP_STEPS,
+            {
+                "name": "Require the tag to name the version of a commit on main",
+                "run": "make release-check",
+                "env": {"RELEASE_TAG": _expression("github.ref_name")},
+            },
+            {
+                "name": "Build the wheel twice and require identical bytes",
+                "run": "make release-build",
+            },
+            {
+                "id": "dist-upload",
+                "name": "Hand the verified wheel to the publishing job",
+                "uses": UPLOAD_ARTIFACT,
+                "with": {
+                    "name": "release-dist-" + _RUN,
+                    "path": "dist/",
+                    "if-no-files-found": "error",
+                    "retention-days": 30,
+                    "include-hidden-files": False,
+                },
+            },
+        ],
+    },
+    "publish": {
+        "name": "Publish the verified wheel to PyPI",
+        "runs-on": "ubuntu-24.04",
+        "timeout-minutes": 10,
+        "needs": ["build"],
+        "environment": "pypi",
+        "permissions": {"contents": "read", "id-token": "write"},
+        "steps": [
+            HARDEN_STEP,
+            {
+                "name": "Require one upload ID",
+                "env": {"DIST_ID": _expression("needs.build.outputs.dist-id")},
+                "run": RELEASE_ID_CHECK,
+            },
+            {
+                "name": "Receive exactly the verified wheel",
+                "uses": DOWNLOAD_ARTIFACT,
+                "with": {
+                    "artifact-ids": _expression("needs.build.outputs.dist-id"),
+                    "path": "dist",
+                    "digest-mismatch": "error",
+                },
+            },
+            {"name": "Require a single regular wheel", "run": RELEASE_WHEEL_CHECK},
+            {
+                "name": "Upload with trusted publishing and attestations",
+                "uses": PYPI_PUBLISH,
+                "with": {"packages-dir": "dist/", "attestations": True},
+            },
+        ],
+    },
+}
+
+
 @dataclass(frozen=True)
 class WorkflowIssue:
     """Locate a controlled workflow-policy diagnostic.
@@ -492,6 +604,41 @@ def _publication_job_issues(name: str, job: dict[object, object]) -> list[Workfl
     return reasons
 
 
+def check_release_workflow(name: str, value: dict[object, object]) -> list[WorkflowIssue]:
+    """Hold the release workflow to its exact fields, trigger, empty top-level authority and jobs.
+
+    Parameters
+    ----------
+    name : str
+        Trusted repository-relative workflow name.
+    value : dict
+        Received YAML workflow object.
+
+    Returns
+    -------
+    list of WorkflowIssue
+        Every observed violation, one per differing field or job.
+    """
+    reasons: list[WorkflowIssue] = []
+    if set(value) != {"name", "on", "permissions", "defaults", "env", "jobs"}:
+        reasons.append(WorkflowIssue(name, "release_workflow_fields_not_selected"))
+    if value.get("defaults") != RELEASE_DEFAULTS or value.get("env") != RELEASE_ENVIRONMENT:
+        reasons.append(WorkflowIssue(name, "tooling_environment_not_selected"))
+    if value.get("on") != RELEASE_TRIGGERS:
+        reasons.append(WorkflowIssue(name, "release_triggers_not_selected"))
+    if value.get("permissions") != {}:
+        reasons.append(WorkflowIssue(name, "workflow_permissions_not_empty"))
+    jobs = value.get("jobs")
+    if not isinstance(jobs, dict) or set(jobs) != set(RELEASE_JOBS):
+        return [*reasons, WorkflowIssue(name, "job_set_not_classified")]
+    reasons.extend(
+        WorkflowIssue(name, job_id + "_job_contract_changed")
+        for job_id, job in RELEASE_JOBS.items()
+        if jobs[job_id] != job
+    )
+    return reasons
+
+
 def check_ci_jobs(name: str, jobs: dict[str, object]) -> list[WorkflowIssue]:
     """Hold every job of the sharded correctness workflow to its exact contract.
 
@@ -581,7 +728,7 @@ def check_job_policy(name: str, job: object) -> list[WorkflowIssue]:
         strategy = job["strategy"]
         if not isinstance(strategy, dict) or strategy.get("fail-fast") is not False:
             reasons.append(WorkflowIssue(name, "matrix_cancels_evidence"))
-        if strategy != {"fail-fast": False, "matrix": {"python-version": ["3.13.16"]}}:
+        if strategy != {"fail-fast": False, "matrix": {"python-version": ["3.13.18"]}}:
             reasons.append(WorkflowIssue(name, "matrix_not_selected"))
     steps = job.get("steps")
     if not isinstance(steps, list) or not steps or len(steps) > 20:
