@@ -212,6 +212,8 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
     ancillary = {
         name for name in PUBLIC_PATHS if name.endswith(".license") or name.startswith("LICENSES/")
     } | {"LICENSE", "REUSE.toml"}
+    # REUSE passes over licence texts by their file name; the source receipt holds the digests of these.
+    ancillary |= {name for name in PUBLIC_PATHS if name.startswith("tools/native-licences/")}
     assert set(records) == PUBLIC_PATHS - DIRECTORIES - ancillary
     assert all(
         records[name] == hashlib.sha1((ROOT / name).read_bytes(), usedforsecurity=False).hexdigest()
