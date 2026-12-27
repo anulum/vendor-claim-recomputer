@@ -17,13 +17,7 @@
   "tooling_python": {
     "actual_version": "3.13.18",
     "design_baseline": "3.13",
-    "development_lock_sha256": "5faa2ad62d89108e8d552b7f91f5d7555a7e5056ea944585e496fca90ca04533",
+    "development_lock_sha256": "efe9223a2208481a6c0312e60a0db8c908bb98286c15a10bfbcd4c7d9b7e583e",
     "supported_range": ">=3.13.16,<3.14"
-  },
-  "validation_profile": {
-    "id": "gotm.enterprise-repository-tier0.local-scaffold",
-    "profile_sha256": "f453a70eae008c41f8d26a1f495ec3636f64739bcedb9caac0bdf8774300905c",
-    "revision": "2026-10-04",
-    "standard_sha256": "8421674a61444474447fad2f4d2bfc54dc5a1ea12ae988785e57dbcab385938c"
   }
 }

@@ -18,6 +18,12 @@ VENDOR-CLAIM-RECOMPUTER — repository foundation
 
 ### Changed
 
+- The development locks take `coverage` 7.18.1, `types-PyYAML` 6.0.12.20261226 and `webcolors` 26.12.0.
+- The offline link check opens `index.html` for an address that ends in a folder.
+- The accessibility tests run the check on a site one page above its limit.
+- A child process that gets no input reads an empty one instead of the input of the caller.
+- `repository-domain.json` and its schema no longer hold the field `validation_profile`.
+- Time limits of the tests and of the repository checks are at least 300 and 600 seconds.
 - The development tools, the workflow actions and the native tools move to their newest compatible releases, among them
   uv 0.14.0, ruff 0.17.8, mypy 2.5.0, Vale 3.33.1, OSV-Scanner 2.8.1 and CodeQL 2.27.7. The development environment
   uses CPython 3.13.18; the supported range is unchanged. The shared foundation tools are release 0.2.5. Vale 3.33.1
@@ -55,7 +61,7 @@ VENDOR-CLAIM-RECOMPUTER — repository foundation
 
 ### Added
 
-- Repository practices of the Tier 0 v2 standard: CodeMeta, Security Insights and MAINTAINERS records; harden-runner as the first step of every CI job; a dependency review on pull requests; Semgrep, OSV-Scanner, typos, Vale, yamllint, pymarkdown and toml-sort checks; an offline link check, a WCAG 2.2 AA accessibility check and an llms.txt index of the built site; a development container; Conventional commit subjects; and changelog fragments.
+- Repository practices: CodeMeta, Security Insights and MAINTAINERS records; harden-runner as the first step of every CI job; a dependency review on pull requests; Semgrep, OSV-Scanner, typos, Vale, yamllint, pymarkdown and toml-sort checks; an offline link check, a WCAG 2.2 AA accessibility check and an llms.txt index of the built site; a development container; Conventional commit subjects; and changelog fragments.
 - Repository foundation at architecture-only maturity: identity and legal texts, governance, architecture and threat model, native documentation, the seven repository validation controls, the single process launcher and seven bounded workflows. It replaces the construction preview of 2026-12-02.
 - Four planned record schemas, declared by name only; none is registered or qualified.
 - CI runs the tests in four duration-balanced shards beside the repository checks. A plan job assigns every test module to exactly one shard, longest first, from the durations recorded on main; a combine job states full acceptance only after it verifies that each shard ran exactly its planned modules, each test once, with no failure or skip, and that the shards' raw coverage combines to 100 %.

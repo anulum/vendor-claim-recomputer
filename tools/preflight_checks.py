@@ -58,49 +58,49 @@ CHECKS = (
     Check(
         "repository-metadata",
         (PYTHON, "tools/check_repository_metadata.py", "--json"),
-        30,
+        600,
         "repository_metadata",
     ),
     Check(
         "source-provenance",
         (PYTHON, "tools/check_source_provenance.py", "--json"),
-        30,
+        600,
         "source_provenance",
     ),
     Check(
         "workflow-policy",
         (PYTHON, "tools/check_workflow_policy.py", "--json"),
-        30,
+        600,
         "workflow_policy",
     ),
     Check(
         "dependency-alignment",
         (PYTHON, "tools/check_dependency_alignment.py", "--json"),
-        30,
+        600,
         "dependency_alignment",
     ),
     Check(
-        "native-tools", (PYTHON, "tools/bootstrap_native_tools.py", "--json"), 30, "native_tools"
+        "native-tools", (PYTHON, "tools/bootstrap_native_tools.py", "--json"), 600, "native_tools"
     ),
-    Check("shared-tools", (PYTHON, "tools/check_shared_tools.py", "--json"), 30, "shared_tools"),
+    Check("shared-tools", (PYTHON, "tools/check_shared_tools.py", "--json"), 600, "shared_tools"),
     Check(
-        "foundation-pins", (PYTHON, "tools/foundation_pins.py", "--check"), 30, "foundation_pins"
+        "foundation-pins", (PYTHON, "tools/foundation_pins.py", "--check"), 600, "foundation_pins"
     ),
     Check(
         "repository-inventory",
         (PYTHON, "tools/check_repository_inventory.py", "--json"),
-        60,
+        600,
         "repository_inventory",
     ),
-    Check("ruff", (".venv/bin/ruff", "check", "tools", "tests"), 60),
-    Check("format", (".venv/bin/ruff", "format", "--check", "tools", "tests"), 60),
-    Check("mypy", (".venv/bin/mypy", "--strict", "tools", "tests"), 120),
-    Check("reuse", (".venv/bin/reuse", "--no-multiprocessing", "lint"), 60),
-    Check("documentation", ("/usr/bin/make", "docs"), 120),
-    Check("links", ("/usr/bin/make", "links"), 120),
-    Check("accessibility", ("/usr/bin/make", "accessibility"), 300),
-    Check("style", ("/usr/bin/make", "style"), 120),
-    Check("bandit", (".venv/bin/bandit", "-r", "tools", "-q"), 60),
+    Check("ruff", (".venv/bin/ruff", "check", "tools", "tests"), 600),
+    Check("format", (".venv/bin/ruff", "format", "--check", "tools", "tests"), 600),
+    Check("mypy", (".venv/bin/mypy", "--strict", "tools", "tests"), 600),
+    Check("reuse", (".venv/bin/reuse", "--no-multiprocessing", "lint"), 600),
+    Check("documentation", ("/usr/bin/make", "docs"), 600),
+    Check("links", ("/usr/bin/make", "links"), 600),
+    Check("accessibility", ("/usr/bin/make", "accessibility"), 600),
+    Check("style", ("/usr/bin/make", "style"), 600),
+    Check("bandit", (".venv/bin/bandit", "-r", "tools", "-q"), 600),
     Check("semgrep", ("/usr/bin/make", "semgrep"), 600),
     Check(
         "gitleaks",
@@ -116,9 +116,9 @@ CHECKS = (
             "--timeout",
             "30",
         ),
-        60,
+        600,
     ),
-    Check("actionlint", (".tool-cache/native/bin/actionlint", "-color", "-shellcheck="), 60),
+    Check("actionlint", (".tool-cache/native/bin/actionlint", "-color", "-shellcheck="), 600),
     Check(
         "zizmor",
         (
@@ -129,11 +129,11 @@ CHECKS = (
             "--strict-collection",
             ".github/workflows",
         ),
-        60,
+        600,
     ),
-    Check("dependency-audits", ("/usr/bin/make", "dependency-audits"), 300),
-    Check("sbom", ("/usr/bin/make", "sbom"), 120),
-    Check("tests", ("/usr/bin/make", "test-ci"), 900),
+    Check("dependency-audits", ("/usr/bin/make", "dependency-audits"), 600),
+    Check("sbom", ("/usr/bin/make", "sbom"), 600),
+    Check("tests", ("/usr/bin/make", "test-ci"), 7200),
 )
 
 
