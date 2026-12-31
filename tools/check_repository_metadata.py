@@ -22,7 +22,7 @@ REPOSITORY_NAME = "VENDOR-CLAIM-RECOMPUTER"
 LIFECYCLE = "public_repository"
 #: The canonical public remote: the lower-case repository name under the owner account.
 PUBLIC_REMOTE = "https://github.com/anulum/vendor-claim-recomputer"
-LOCK_SHA256 = "42861c440a4f923c45a5fbe7a6c72382c3db7bef975be05b25929f7585b75394"
+LOCK_SHA256 = "8638605c1e4a07009bb062be25080f6055a6d9b4330aade83e9fbad50abaeaa1"
 MAX_INPUT_BYTES = 1_048_576
 #: The four record schemas this repository plans to own and byte-host, in contract order.
 PLANNED_OWNED_SCHEMA_IDS = (
